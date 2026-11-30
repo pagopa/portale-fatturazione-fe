@@ -19,6 +19,18 @@ import { toMesi } from "../../reusableFunction/reusableArrayObj";
 import { isValidNumeroDocumentoStorno, isValidText2NotaPii } from "../../reusableFunction/function";
 import { PathPf } from "../../types/enum";
 import useSavedFilters from "../../hooks/useSaveFiltersLocalStorage";
+import { DesktopDatePicker, LocalizationProvider } from "@mui/x-date-pickers";
+import { AdapterDateFns } from "@mui/x-date-pickers/AdapterDateFns";
+import { it } from "date-fns/locale";
+import { isDateInvalid } from "../../reusableFunction/function";
+
+// data in formato yyyy-MM-dd (locale, senza shift di fuso orario)
+const formatDataFattura = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// fatture già inviate almeno una volta: richiedono la data fattura
+const hasFattureInviate = (fatture: { numeroInvii?: number | null }[]) =>
+  fatture.some(el => Number(el.numeroInvii ?? 0) > 0);
 
 interface ListaFatture {
   tipologiaFattura: string,
@@ -105,6 +117,8 @@ export interface BodyGeneraJsonInviate {
   "anno": number,
   "mese": number,
   "tipologiaFattura": string,
+  // formato AAAA-MM-DD, presente solo se ci sono fatture già inviate
+  "dataFattura"?: string,
   "fatture": {
     "idFattura": number,
     "nota": string,
@@ -138,6 +152,8 @@ const InvioFatture : React.FC = () => {
   const [infoReinvio, setInforeInvio] = useState<{dataInvio:string}[]>([]);
   const [showPopUpDateInvio, setShowPopUpdateInvio] = useState(false);
   const [nota, setNota] = useState("");
+  // data fattura inserita nella modale, applicata a tutte le fatture selezionate (re-invio)
+  const [dataFatturaInvio, setDataFatturaInvio] = useState<Date | null>(null);
   const [elementsSelected,setElementSelected] = useState<DettaglioFattura[]>([]);
 
   const [bodyFatturazione, setBodyFatturazione] = useState<BodyInvioFatture>({
@@ -707,10 +723,14 @@ const InvioFatture : React.FC = () => {
         };
         await generazioneJson(token,profilo.nonce,bodyGenerazione);
       }else{
+        const dataFattura = hasFattureInviate(elementsSelected) && dataFatturaInvio
+          ? formatDataFattura(dataFatturaInvio)
+          : undefined;
         const bodyGenerazioneInviate: BodyGeneraJsonInviate = {
           anno: fatturaTypo.annoRiferimento,
           mese: fatturaTypo.meseRiferimento,
           tipologiaFattura: fatturaTypo.tipologiaFattura,
+          dataFattura: dataFattura,
           fatture: elementsSelected.map(el => {
             const input = inputFattureRef.current.get(el.idFattura);
             return {
@@ -726,15 +746,17 @@ const InvioFatture : React.FC = () => {
       await getLista(bodyFatturazione);
       managePresaInCarico("INSER_DELETE_WHITE_LIST", dispatchMainState);
       setNota("");
+      setDataFatturaInvio(null);
       setElementSelected([]);
     }catch(err: unknown){
-    
+
       const motivo = axios.isAxiosError<{ motivo?: string }>(err) ? err.response?.data?.motivo : undefined;
       if(motivo === "LOCK_ATTIVO"){
         managePresaInCarico('LOCK_ATTIVO',dispatchMainState);
       }else{
         managePresaInCarico('GENERICO_KO',dispatchMainState);
         setNota("");
+        setDataFatturaInvio(null);
         setElementSelected([]);
       }
     }finally{
@@ -748,7 +770,9 @@ const InvioFatture : React.FC = () => {
   const buttonGeneraDisabled = elementsSelected.length === 0 || (
     elementsSelected[0].statoInvio === "DA_INVIARE"
       ? !isValidText2NotaPii(nota ?? "")
-      : invalidInputCount > 0
+      : invalidInputCount > 0 ||
+        // fatture già inviate: la data fattura è obbligatoria e deve essere valida
+        (hasFattureInviate(elementsSelected) && (dataFatturaInvio === null || isDateInvalid(dataFatturaInvio)))
   );
   const statusAnnulla = (bodyFatturazione.anno !== arrayYears[0] ||
    bodyFatturazione.mesi.length > 0 ||
@@ -916,7 +940,9 @@ const InvioFatture : React.FC = () => {
           onInputFatturaChange={onInputFatturaChange}
           setOpen={setOpenModalFatture}
           nota={nota}
-          setNota={setNota}/>
+          setNota={setNota}
+          dataFattura={dataFatturaInvio}
+          setDataFattura={setDataFatturaInvio}/>
       </MainModalComponent>
       <DialogInfo 
         open={showPopUpDateInvio}
@@ -946,6 +972,8 @@ interface ModalContentFattureSelezionateProps {
   setOpen: React.Dispatch<React.SetStateAction<boolean>>;
   nota: string;
   setNota: (value: string) => void;
+  dataFattura: Date | null;
+  setDataFattura: (value: Date | null) => void;
 }
 
 const ModalContentFattureSelezionate : React.FC<ModalContentFattureSelezionateProps> = ({
@@ -953,7 +981,9 @@ const ModalContentFattureSelezionate : React.FC<ModalContentFattureSelezionatePr
   setOpen,
   onInputFatturaChange,
   nota,
-  setNota
+  setNota,
+  dataFattura,
+  setDataFattura
 }) => {
   // "idStorno-component" e "nota-component" visibili solo se le fatture selezionate non sono "Da inviare" (statoInvio !== 0)
   const showStornoNota = elementsSelected.some(el => el.statoInvio === "DA_INVIARE");
@@ -984,6 +1014,32 @@ const ModalContentFattureSelezionate : React.FC<ModalContentFattureSelezionatePr
         setOpen={setOpen}
         showCounter={true}
       />
+      {hasFattureInviate(elementsSelected) &&
+        <Box
+          sx={{
+            backgroundColor: '#F8F8F8',
+            padding: '10px',
+            marginTop: '20px',
+            display:"flex",
+            justifyContent:"center",
+            alignItems:"center"
+          }}
+        >
+          <LocalizationProvider dateAdapter={AdapterDateFns} adapterLocale={it}>
+            <DesktopDatePicker
+              label="Data Fattura"
+              value={dataFattura}
+              onChange={(value: Date | null) => setDataFattura(value)}
+              format="dd/MM/yyyy"
+              slotProps={{
+                textField: {
+                  required: true,
+                  error: dataFattura === null || isDateInvalid(dataFattura)
+                }
+              }}
+            />
+          </LocalizationProvider>
+        </Box>}
       {elementsSelected.find(el => el.statoInvio === "DA_INVIARE") && <NotaTextField error={nota.length < 10} onChange={setNota} value={nota}/>}
       
     </Box>

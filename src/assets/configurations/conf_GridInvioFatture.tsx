@@ -100,13 +100,13 @@ export const keyValueObjModalInfo = [
     key:"numeroInvii",
     label:"N. Invio"
   },
-  {
-    key:"dataFattura",
-    label:"D. Fattura",
-    component:(setNumeroDocStorno, value,row)=> {
-      return transformDateTimeWithNameMonth(row.dataFattura);
-    }
-  },
+  //{
+  // key:"dataFattura",
+  // label:"D. Fattura",
+  // component:(setNumeroDocStorno, value,row)=> {
+  //   return transformDateTimeWithNameMonth(row.dataFattura);
+  // }
+  // },
   {
     key:"idStorno-component",
     label:"N. Doc. Di Storno",
