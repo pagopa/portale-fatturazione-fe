@@ -5,7 +5,7 @@ const ScrollToTop = () => {
   const { pathname } = useLocation();
 
   useEffect(() => {
-    (document.getElementById("outlet-scroll") ?? window).scrollTo({
+    window.scrollTo({
       top: 0,
       left: 0,
       behavior: "smooth" // or "smooth"

@@ -94,7 +94,6 @@ export default RouteProfile;
 const router2 = createBrowserRouter([
   {
     path: "/",
-    Component:LayoutLoggedOut,
     errorElement: <RouteErrorBoundary />,
     loader:authVerify,
     children: [
@@ -102,26 +101,16 @@ const router2 = createBrowserRouter([
         index: true,
         element: <RoleBasedIndexRedirect />
       },
-      { 
-        path: "azureLogin",
-        Component: AzureLogin, 
-      },
+      // layout solo per le pagine da utente non loggato (route senza path)
       {
-        path: "azure",
-        Component: Azure,
-      },
-      {
-        path: "auth",
-        Component: Auth,
-      },
-      {
-        path: "selezionaprodotto",
-        loader:authVerifyPageProdotto,
-        Component: AuthAzureProdotti,
-      },
-      {
-        path: "auth/azure",
-        Component: AuthAzure,
+        Component: LayoutLoggedOut,
+        children: [
+          { path: "azureLogin", Component: AzureLogin },
+          { path: "azure", Component: Azure },
+          { path: "auth", Component: Auth },
+          { path: "selezionaprodotto", loader:authVerifyPageProdotto, Component: AuthAzureProdotti },
+          { path: "auth/azure", Component: AuthAzure },
+        ],
       },
       {
         path: "send",

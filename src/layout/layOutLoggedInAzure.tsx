@@ -12,7 +12,7 @@ const LayoutAzure = ({sideNav}) => {
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1 0 auto' }}>
       <HeaderLogAzure/>
       <HeaderProductAzure/>
-      <ScrollToTop></ScrollToTop>
+      <ScrollToTop/>
       {loadingProfilo === true ?
         <div className="d-flex justify-content-center align-items-center" style={{height: '100vh'}}>
           <div id='loader_on_gate_pages'>

@@ -662,7 +662,7 @@ const Fatturazione : React.FC = () =>{
             setValueMultiselectTipologie([]);
             setValueAutocomplete([]);
           }}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"select_key_value"}
           inputLabel={"Mese"}
@@ -680,7 +680,7 @@ const Fatturazione : React.FC = () =>{
             getTipologieFatturazione(bodyFatturazione.anno,value,bodyFatturazione.cancellata);
             setValueMultiselectTipologie([]);            
           }}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"select_key_value"}
           inputLabel={"Stato"}
@@ -699,7 +699,7 @@ const Fatturazione : React.FC = () =>{
             getTipologieFatturazione(bodyFatturazione.anno,bodyFatturazione.mese,value);
             setValueMultiselectTipologie([]);       
           }}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"multi_checkbox"}
           inputLabel={"Tipologia Fattura"}
@@ -717,7 +717,7 @@ const Fatturazione : React.FC = () =>{
             setBodyFatturazione((prev) => ({...prev,...{tipologiaFattura:e}}));
           }}
           iconMaterial={RenderIcon("invoice",true)}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"multi_checkbox"}
           inputLabel={"Rag. Soc. Ente"}
@@ -732,7 +732,7 @@ const Fatturazione : React.FC = () =>{
           keyDescription={"descrizione"}
           keyValue={"idEnte"}
           keyBody={"idEnti"}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"multi_checkbox"}
           inputLabel={"Data Fattura"}
@@ -749,7 +749,7 @@ const Fatturazione : React.FC = () =>{
             setValueMultiselectDateTipologie(e);
           }}
           iconMaterial={RenderIcon("date",true)}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"select_key_value"}
           inputLabel={"Tipologia contratto"}
@@ -766,7 +766,7 @@ const Fatturazione : React.FC = () =>{
             setBodyFatturazione((prev)=>({...prev,...{idTipoContratto:val}}));
           }}
           iconMaterial={RenderIcon("contract")}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"select_key_value"}
           inputLabel={"Stato Invio"}
@@ -782,7 +782,7 @@ const Fatturazione : React.FC = () =>{
             const value = Number(e);
             setBodyFatturazione((prev)=>({...prev,...{inviata:value}}));
           }}
-        ></MainFilter>
+        />
       </ResponsiveGridContainer>
       <FilterActionButtons 
         onButtonFiltra={onButtonFiltra} 

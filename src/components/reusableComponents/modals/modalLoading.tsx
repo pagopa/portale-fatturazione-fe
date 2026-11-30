@@ -24,6 +24,7 @@ const ModalLoading : React.FC<ModalProps> = ({setOpen, open, sentence, sentence2
   return (
     <div>
       <Modal
+        disableRestoreFocus
         aria-labelledby="transition-modal-title"
         aria-describedby="transition-modal-description"
         open={open}
