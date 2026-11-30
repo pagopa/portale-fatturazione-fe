@@ -97,7 +97,7 @@ const AuthAzureProdotti : React.FC = () => {
             </div>
             {!productSelected? 
               <div className=" d-flex align-items-center justify-content-center mt-5">
-                <MultipleSelectProdotti  setProductSelected={setProductSelected}></MultipleSelectProdotti>
+                <MultipleSelectProdotti  setProductSelected={setProductSelected}/>
               </div> :
               <div className=" d-flex align-items-center justify-content-center mt-5">
                 <DivProdotto productSelected={productSelected} setProductSelected={setProductSelected}/>
