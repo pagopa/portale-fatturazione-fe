@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 import HeaderProductEnte from "./headerProduct/headerProductEnte";
 import HeaderLogEnte from "./mainHeader/headerLogInOutEnte";
 import ScrollToTop from "../components/reusableComponents/scrollToTop";
+import FooterComponent from "./footer";
 const LayoutEnte = ({sideNav}) => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1 0 auto' }}>
@@ -17,6 +18,7 @@ const LayoutEnte = ({sideNav}) => {
           <Outlet />
         </Grid>
       </Grid>
+      <FooterComponent/>
     </Box>
   );
 };

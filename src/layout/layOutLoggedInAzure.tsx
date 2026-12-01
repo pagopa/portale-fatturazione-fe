@@ -5,6 +5,7 @@ import HeaderLogAzure from "./mainHeader/headerLogInOutAzure";
 import ScrollToTop from "../components/reusableComponents/scrollToTop";
 import { useGlobalStore } from "../store/context/useGlobalStore";
 import Loader from "../components/reusableComponents/loader";
+import FooterComponent from "./footer";
 
 const LayoutAzure = ({sideNav}) => {
   const loadingProfilo = useGlobalStore(state => state.loadingProfilo);
@@ -28,6 +29,7 @@ const LayoutAzure = ({sideNav}) => {
           </Grid>
         </Grid>
       }
+      <FooterComponent/>
     </Box>
   );
 };
