@@ -44,7 +44,9 @@ interface GridCustomProps<T,K> {
   selectedRows?:K[],
   manageStateCheckbox?:(currentRow:Record<string, any>,val:string,array:Record<string, any>[]) => {verifyIfSelected:boolean,disabled:boolean},
   colSpanCollaps?:number,
-  sentenseEmptyCollapse?:string
+  sentenseEmptyCollapse?:string,
+  // cambiando valore le righe vengono rimontate: tutti i collapse aperti si chiudono
+  resetKey?:number
 }
 
 export interface HeaderGridCustom {
@@ -110,7 +112,8 @@ const GridCustom = <T,K>({
   selectedRows=[],
   manageStateCheckbox,
   colSpanCollaps,
-  sentenseEmptyCollapse
+  sentenseEmptyCollapse,
+  resetKey=0
 }: GridCustomProps<T,K>) => {
  
   return (
@@ -142,7 +145,7 @@ const GridCustom = <T,K>({
               {elements.length > 0 && elements.map((element,index) => {
                 return (
                   <GridRowDesignByConfigFile
-                    key={`${index}-${Object.values(element||{})[0]}`}
+                    key={`${resetKey}-${index}-${Object.values(element||{})[0]}`}
                     element={element}
                     apiGet={apiGet}
                     headerNames={headerNames}

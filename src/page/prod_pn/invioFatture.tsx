@@ -176,6 +176,8 @@ const InvioFatture : React.FC = () => {
   const invalidIdsRef = useRef<Set<number>>(new Set());
   const [invalidInputCount, setInvalidInputCount] = useState(0);
   const [lockIsActive, setLockIsActive] = useState(false);
+  // incrementato al click su "Filtra": fa chiudere tutte le righe collapsed della grid
+  const [collapseResetKey, setCollapseResetKey] = useState(0);
 
   const isInputFatturaValid = (v: InputFattura) =>
     isValidText2NotaPii(v.nota) && isValidNumeroDocumentoStorno(v.numeroDocumentoStorno);
@@ -361,6 +363,7 @@ const InvioFatture : React.FC = () => {
       setPage(pageToSet);
       setShowLoader(false);
       isInitialRender.current = false;
+      setCollapseResetKey((prev) => prev + 1);
     }catch(err:any){
       setListaFatture([]);
       setCount(0);
@@ -435,6 +438,8 @@ const InvioFatture : React.FC = () => {
       page:0,
       rows:rowsPerPage
     });
+    // chiudo tutte le righe collapsed
+    
     getLista(bodyFatturazione);
   };
 
@@ -949,6 +954,7 @@ const InvioFatture : React.FC = () => {
           sentenseEmptyCollapse={"Nessuna fattura disponibile"}
           colSpanCollaps={8}
           setAction={showPopUpAction}
+          resetKey={collapseResetKey}
         />
       </div>
       <ModalLoading 
