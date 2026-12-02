@@ -6,11 +6,13 @@ import ScrollToTop from "../components/reusableComponents/scrollToTop";
 import { useGlobalStore } from "../store/context/useGlobalStore";
 import Loader from "../components/reusableComponents/loader";
 import FooterComponent from "./footer";
+import BasicAlerts from "../components/reusableComponents/modals/alert";
 
 const LayoutAzure = ({sideNav}) => {
   const loadingProfilo = useGlobalStore(state => state.loadingProfilo);
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1 0 auto' }}>
+      <BasicAlerts/>
       <HeaderLogAzure/>
       <HeaderProductAzure/>
       <ScrollToTop/>

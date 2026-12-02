@@ -21,7 +21,7 @@ export interface ModalInfoProps <T>{
   setTextAreaValue?:(v:string,s?:string)=>void,
   externalActionButton?:(obj?:T )=>void,
   errorTextInput?:boolean,
-  TextField:React.ComponentType<{
+  TextField?:React.ComponentType<{
     value: string;
     onChange?: (v: string) => void;
     error?: boolean;

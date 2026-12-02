@@ -234,8 +234,10 @@ export const FilterActionButtons = ({
 };
 
 
-export const ActionTopGrid = ({actionButtonRight,actionButtonLeft,counter=0}:{
+export const ActionTopGrid = ({actionButtonRight,actionButtonLeft,counter=0,message}:{
   counter?:number,
+  // se valorizzato viene mostrato al posto del counter
+  message?:string|null,
   actionButtonRight?:{
     onButtonClick:()=> void,
     variant:"text" | "outlined" | "contained",
@@ -286,16 +288,22 @@ export const ActionTopGrid = ({actionButtonRight,actionButtonLeft,counter=0}:{
               flexWrap: "wrap",
             }}
           >  {<Box>
-              { counter > 0 ? 
-                <Toolbar sx={{bgcolor:"rgba(23, 50, 77, 0.08)"}}>
-                  <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1"component="div">
-                    {`${counter}  Selezionate`} 
+              { message ?
+                <Toolbar sx={{bgcolor:"rgba(255, 152, 0, 0.12)"}}>
+                  <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1" component="div" role="status">
+                    {message}
                   </Typography>
                 </Toolbar>
-                :
-                <Typography sx={{ flex: '1 1 100%', visibility: 'hidden', height:'64px' }} variant="subtitle1" component="div">
-                  Placeholder
-                </Typography>
+                : counter > 0 ?
+                  <Toolbar sx={{bgcolor:"rgba(23, 50, 77, 0.08)"}}>
+                    <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1"component="div">
+                      {`${counter}  Selezionate`} 
+                    </Typography>
+                  </Toolbar>
+                  :
+                  <Typography sx={{ flex: '1 1 100%', visibility: 'hidden', height:'64px' }} variant="subtitle1" component="div">
+                    Placeholder
+                  </Typography>
               }
             </Box>}
            

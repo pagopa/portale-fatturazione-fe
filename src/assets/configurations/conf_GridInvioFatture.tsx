@@ -67,7 +67,7 @@ export const headerNamesInvioFatture: HeaderGridCustom[] = [
 
 export const headerNamesInvioFattureCollapse: HeaderGridCustom[] = [
   { label: "", align: "center", width: "30px", keyValue: "", typeColumn: 'checkbox' },
-  { label: "N. Fattura", align: "center", width: "150px", keyValue: "idFattura", typeColumn: 'number' },
+  { label: "Progressivo", align: "center", width: "150px", keyValue: "progressivo", typeColumn: 'number' },
   { label: "T. Fattura", align: "center", width: "180px", keyValue: "tipologiaFattura", typeColumn: 'string' },
   { label: "Stato Invio",align: "center", width: "150px",keyValue: "statoInvio", typeColumn: "chip-tooltip" ,funToManipulateValue:getChipElaborazioneCollapse},
   { label: "Ragione Sociale", align: "center", width: "200px", keyValue: "ragioneSociale", typeColumn: 'ragionesociale' },
@@ -127,7 +127,7 @@ export const keyValueObjModalInfo = [
             label="N. documento di storno"
             // value: stato locale della riga (aggiornato a ogni digitazione), fallback sul valore iniziale della fattura
             value={value ?? row?.numeroDocumentoStorno ?? ""}
-            placeholder={"Max. 200 caratteri alfanumerici"}
+            placeholder={"10 caratteri numerici"}
             // rosso se il valore non è valido (solo alfanumerici, max 200 caratteri)
             error={!isValidNumeroDocumentoStorno(value ?? row?.numeroDocumentoStorno ?? "")}
             onChange={(e) => setNumeroDocStorno(e.target.value)}

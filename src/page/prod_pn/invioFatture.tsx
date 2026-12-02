@@ -175,6 +175,7 @@ const InvioFatture : React.FC = () => {
   // id delle fatture con input non validi: lo state cambia solo quando cambia il numero di invalidi
   const invalidIdsRef = useRef<Set<number>>(new Set());
   const [invalidInputCount, setInvalidInputCount] = useState(0);
+  const [lockIsActive, setLockIsActive] = useState(false);
 
   const isInputFatturaValid = (v: InputFattura) =>
     isValidText2NotaPii(v.nota) && isValidNumeroDocumentoStorno(v.numeroDocumentoStorno);
@@ -232,8 +233,29 @@ const InvioFatture : React.FC = () => {
 
   useEffect(()=>{
     getAnni();
-    getLock();
   },[]);
+
+  // controllo lock: al primo rendering e poi ogni minuto finché l'utente resta sulla pagina
+  useEffect(()=>{
+    getLock();
+    const interval = setInterval(getLock, 60000);
+    return () => clearInterval(interval);
+  },[]);
+
+  // valore precedente del lock: serve a intercettare il passaggio true -> false
+  const prevLockRef = useRef(false);
+
+  useEffect(()=>{
+    if(lockIsActive){
+      // lock attivo: svuoto l'eventuale selezione (le checkbox vengono disabilitate)
+      setElementSelected([]);
+      setAllElementsSelected(false);
+    }else if(prevLockRef.current){
+      // lock rilasciato: ricarico la lista per aggiornare i dati della grid
+      getLista(bodyFatturazione, page);
+    }
+    prevLockRef.current = lockIsActive;
+  },[lockIsActive]);
 
   const getStati = async () => {
     try{
@@ -294,12 +316,18 @@ const InvioFatture : React.FC = () => {
   const getLock = async () => {
     try{
       const resp = await getCheckLock(token,profilo.nonce);
-      if(resp.status === 204){
-        console.log(1);
+      if(resp?.data?.batchId){
+        setLockIsActive(true);
+      }else{
+        setLockIsActive(false);
       }
-    
-    }catch(err){
-      console.log(err);
+    }catch(err:any){
+      if(err?.status === 401){
+        manageError(err,dispatchMainState);
+        setLockIsActive(false);
+      }else{
+        setLockIsActive(true);
+      }
     }
   };
   
@@ -551,7 +579,7 @@ const InvioFatture : React.FC = () => {
 
     return {
       verifyIfSelected,
-      disabled:row.statoInvio === "IN_ELABORAZIONE" || disabled || rowLoading
+      disabled:lockIsActive || row.statoInvio === "IN_ELABORAZIONE" || disabled || rowLoading
     };
   };
 
@@ -664,14 +692,14 @@ const InvioFatture : React.FC = () => {
         }
         const original = originalFattureRef.current[key];
         const ragioneSociale = filtri.ragioneSociale?.trim().toLowerCase() || "";
-        const idFattura = filtri.idFattura?.trim() || "";
+        const progressivo = filtri.progressivo?.trim() || "";
         const dataFattura = filtri.dataFattura ? new Date(filtri.dataFattura).toDateString() : "";
         // 1 = inviate (numeroInvii < 2), 2 = re-inviate (numeroInvii > 1), null = nessun filtro
         const numeroInvii = filtri.numeroInvii != null ? Number(filtri.numeroInvii) : null;
 
         const filtered = original.filter((f) => {
           const matchRagione = !ragioneSociale || (f.ragioneSociale || "").toLowerCase().includes(ragioneSociale);
-          const matchId = !idFattura || String(f.idFattura ?? "").includes(idFattura);
+          const matchId = !progressivo || String(f.progressivo ?? "").includes(progressivo);
           const matchData = !dataFattura || (f.dataFattura && new Date(f.dataFattura).toDateString() === dataFattura);
           const invii = Number(f.numeroInvii ?? 0);
           const matchInvii = numeroInvii === 1 ? invii < 2
@@ -744,10 +772,12 @@ const InvioFatture : React.FC = () => {
       }
       
       await getLista(bodyFatturazione);
+      setLockIsActive(true);
       managePresaInCarico("INSER_DELETE_WHITE_LIST", dispatchMainState);
       setNota("");
       setDataFatturaInvio(null);
       setElementSelected([]);
+      
     }catch(err: unknown){
 
       const motivo = axios.isAxiosError<{ motivo?: string }>(err) ? err.response?.data?.motivo : undefined;
@@ -858,20 +888,21 @@ const InvioFatture : React.FC = () => {
       />
       <ActionTopGrid
         counter={elementsSelected.length}
+        message={lockIsActive ? "Generazione JSON in corso: selezione e download sono temporaneamente disabilitati. Riprova tra qualche minuto." : null}
         actionButtonRight={[
           {
             onButtonClick:downloadReInviate,
             variant: "outlined",
             label: "Download Fatture Re-inviate",
             icon:{name:"download"},
-            disabled:(listaFatture?.length === 0)
+            disabled:(lockIsActive || listaFatture?.length === 0)
           },
           {
             onButtonClick:downloadRisultati,
             variant: "outlined",
             label: "Download Risultati",
             icon:{name:"download"},
-            disabled:(listaFatture?.length === 0)
+            disabled:(lockIsActive || listaFatture?.length === 0)
           }]}/>
       <div className="mt-1 mb-5" style={{ width: '100%'}}> 
         <GridCustom
@@ -1050,7 +1081,8 @@ interface ListItemData {
   "nInvio": number,
   "data": string,
   "testo": string,
-  "azione": string
+  "azione": string,
+  "dataFattura":string
 }
 
 
@@ -1069,6 +1101,7 @@ const DilogContentList : React.FC<{array:ListItemData[]}> = ({ array = [] }) => 
             overflowY: 'auto' 
           }}>
           {array.map((nota, index) => {
+            //TODO  l'azione è sempre generaJson , posso eliminare il set color del chip
             let colorChip:string|undefined = undefined;
             //let azione = "";
             if(nota?.azione === "RE_INVIATA"){
@@ -1085,15 +1118,16 @@ const DilogContentList : React.FC<{array:ListItemData[]}> = ({ array = [] }) => 
                   <ListItemText
                     primary={nota.testo}
                     secondary={
-                      <Stack direction="row" spacing={1} alignItems="center" component="span">
-                        <Typography
-                          component="span"
-                          variant="body2"
-                          color="text.secondary"
-                        >
-                          {new Date(nota.data).toLocaleString("it-IT")}
-                        </Typography>
-                        {nota.azione &&
+                      <>
+                        <Stack direction="row" spacing={1} alignItems="center" component="span">
+                          <Typography
+                            component="span"
+                            variant="body2"
+                            color="text.secondary"
+                          >
+                            {new Date(nota.data).toLocaleString("it-IT")}
+                          </Typography>
+                          {nota.azione &&
                       <>
                         <Typography 
                           component="span"
@@ -1111,8 +1145,31 @@ const DilogContentList : React.FC<{array:ListItemData[]}> = ({ array = [] }) => 
                             }
                           }}   />
                       </>
-                        }
-                      </Stack>
+                          }
+                       
+                        </Stack>
+                        <Stack direction="row" spacing={1} alignItems="center" component="span">
+                          {nota?.dataFattura && 
+                         <>
+                           <Typography 
+                             component="span"
+                             variant="body2"
+                             color="text.secondary">
+                             Data Fattura :
+                           </Typography>
+                           <Chip variant="outlined" size="small" label={nota?.dataFattura} 
+                             sx={{
+                               backgroundColor: colorChip,
+                               height: 18,
+                               fontSize: '0.65rem',
+                               '& .MuiChip-label': {
+                                 padding: '0 6px',
+                               }
+                             }} />
+                         </>
+                          }
+                        </Stack>
+                      </>
                     }
                   />
                 </ListItem>

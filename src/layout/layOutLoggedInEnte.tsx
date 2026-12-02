@@ -4,9 +4,11 @@ import HeaderProductEnte from "./headerProduct/headerProductEnte";
 import HeaderLogEnte from "./mainHeader/headerLogInOutEnte";
 import ScrollToTop from "../components/reusableComponents/scrollToTop";
 import FooterComponent from "./footer";
+import BasicAlerts from "../components/reusableComponents/modals/alert";
 const LayoutEnte = ({sideNav}) => {
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', flex: '1 0 auto' }}>
+      <BasicAlerts/>
       <HeaderLogEnte/>
       <HeaderProductEnte/>
       <ScrollToTop/>

@@ -4,7 +4,7 @@ import MainFilter from "../reusableComponents/mainFilter";
 
 export interface FiltriCollapseInvioFatture {
   ragioneSociale: string | null;
-  idFattura: string | null;
+  progressivo: string | null;
   dataFattura: Date | string | null;
   numeroInvii:null|number;
 }
@@ -41,7 +41,7 @@ const FiltersCollapseInvioFatture = ({
 
   const [filtri, setFiltri] = useState<FiltriCollapseInvioFatture>({
     ragioneSociale: null,
-    idFattura: null,
+    progressivo: null,
     dataFattura: null,
     numeroInvii:null
   });
@@ -56,7 +56,7 @@ const FiltersCollapseInvioFatture = ({
     }
     // testo con 1-2 caratteri: non avvio il filtro (minimo 3 caratteri)
     const tooShort = (v: string | null) => !!v && v.trim().length > 0 && v.trim().length < MIN_CHARS;
-    if (tooShort(filtri.ragioneSociale) || tooShort(filtri.idFattura)) {
+    if (tooShort(filtri.ragioneSociale) || tooShort(filtri.progressivo)) {
       onLoading && onLoading(false);
       return;
     }
@@ -70,7 +70,7 @@ const FiltersCollapseInvioFatture = ({
     }, DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [filtri.ragioneSociale, filtri.idFattura, filtri.dataFattura, filtri.numeroInvii]);
+  }, [filtri.ragioneSociale, filtri.progressivo, filtri.dataFattura, filtri.numeroInvii]);
 
   // se il collapse viene chiuso durante il debounce, spengo il loading
   useEffect(() => () => { onLoading && onLoading(false); }, []);
@@ -93,13 +93,13 @@ const FiltersCollapseInvioFatture = ({
         itemProps={FILTER_ITEM_PROPS}
         sizeHeight={"small"}
         filterName={"input_text"}
-        inputLabel={"Numero Fattura"}
+        inputLabel={"Progressivo"}
         clearOnChangeFilter={() => null}
         setBody={setFiltri}
         body={filtri}
-        keyDescription='idFattura'
-        keyBody={"idFattura"}
-        keyValue={"idFattura"}
+        keyDescription='progressivo'
+        keyBody={"progressivo"}
+        keyValue={"progressivo"}
         disabled={disabled}/>
       <MainFilter
         itemProps={FILTER_ITEM_PROPS}
