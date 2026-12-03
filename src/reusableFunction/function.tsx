@@ -499,6 +499,15 @@ export function isValidText2NotaPii(str: string): boolean {
   return words.length >= 3;
 }
 
+// nota Invio a SAP: almeno 3 parole, tra 10 e 500 caratteri (spazi iniziali/finali esclusi)
+export function isValidNotaInvioSap(str: string): boolean {
+  const trimmed = (str ?? "").trim();
+  if (trimmed.length < 10 || trimmed.length > 500) return false;
+
+  const words = trimmed.match(/[A-Za-zÀ-ÖØ-öø-ÿ*]+/g) || [];
+  return words.length >= 3;
+}
+
 const regexNumerico10 = /^\d{10}$/;
 
 export function isValidNumeroDocumentoStorno(str: string): boolean {

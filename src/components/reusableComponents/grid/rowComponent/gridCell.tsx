@@ -478,9 +478,11 @@ const CopyToClipboardCell = ({ value, align = "center", icon, sentence="Event ID
   return (
     <TableCell align={align}>
       <Tooltip title={value}>
-        <IconButton disabled={disabled ? disabled(element):false} onClick={handleCopy}>
-          {getIcon()}
-        </IconButton>
+        <span>
+          <IconButton disabled={disabled ? disabled(element):false} onClick={handleCopy}>
+            {getIcon()}
+          </IconButton>
+        </span>
       </Tooltip>
       <Snackbar
         open={open}

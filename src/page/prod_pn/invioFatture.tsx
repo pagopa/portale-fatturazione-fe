@@ -16,7 +16,7 @@ import { NotaTextField } from "./gestioneFatture";
 import FiltersCollapseInvioFatture, { FiltriCollapseInvioFatture } from "../../components/invioFatture/filtersCollapseInvioFatture";
 import { downloadInvioFatture, downloadInvioFattureDaReInviare, generazioneJson, generazioneJsonInviate, getAnniInviofatture, getCheckLock, getDettaglioInvioFatture, getListaInvioFatture, getMesiInviofatture, getStatiInvioJson, getTipologieInviofatture } from "../../api/apiPagoPa/invioFattureSapPA/api";
 import { toMesi } from "../../reusableFunction/reusableArrayObj";
-import { isValidNumeroDocumentoStorno, isValidText2NotaPii } from "../../reusableFunction/function";
+import { isValidNumeroDocumentoStorno, isValidNotaInvioSap } from "../../reusableFunction/function";
 import { PathPf } from "../../types/enum";
 import useSavedFilters from "../../hooks/useSaveFiltersLocalStorage";
 import { DesktopDatePicker, LocalizationProvider } from "@mui/x-date-pickers";
@@ -137,7 +137,13 @@ const InvioFatture : React.FC = () => {
   const [listaFatture, setListaFatture] = useState<ListaFatture[]>([]);
   const [showLoader, setShowLoader] = useState(false);
   const [showDownloading, setShowDownloading] = useState(false);
-  const [collapseDataLoading,setCollapseDataLoading] = useState(true);
+  // righe (getRowKey) che mostrano il loader nel collapse: ogni riga ha il suo stato di caricamento
+  const [collapseLoadingRows, setCollapseLoadingRows] = useState<string[]>([]);
+  const setCollapseRowLoading = (rowKey: string, loading: boolean) => {
+    setCollapseLoadingRows((prev) => loading
+      ? (prev.includes(rowKey) ? prev : [...prev, rowKey])
+      : prev.filter((k) => k !== rowKey));
+  };
   const [arrayYears,setArrayYears] = useState<number[]>([]);
   const [arrayMonths,setArrayMonths] = useState<{mese:number,descrizione:string}[]>([]);
   const [valueMulitselectTipologie, setValueMultiselectTipologie] = useState<string[]>([]);
@@ -180,7 +186,7 @@ const InvioFatture : React.FC = () => {
   const [collapseResetKey, setCollapseResetKey] = useState(0);
 
   const isInputFatturaValid = (v: InputFattura) =>
-    isValidText2NotaPii(v.nota) && isValidNumeroDocumentoStorno(v.numeroDocumentoStorno);
+    isValidNotaInvioSap(v.nota) && isValidNumeroDocumentoStorno(v.numeroDocumentoStorno);
 
   // al cambio della selezione: allineo ref e invalidi (O(n) solo qui, non a ogni digitazione)
   useEffect(() => {
@@ -264,7 +270,7 @@ const InvioFatture : React.FC = () => {
       const resp = await getStatiInvioJson(token,profilo.nonce);
       setArrayTipologieInvio(resp.data);
       // non sovrascrivo lo stato invio ripristinato dai filtri salvati
-      setBodyFatturazione((prev)=>({...prev,statoInvio:prev.statoInvio || "TUTTE"}));
+      setBodyFatturazione((prev)=>({...prev,statoInvio:"TUTTE"}));
 
     }catch{
       setArrayTipologieInvio([]);
@@ -379,7 +385,7 @@ const InvioFatture : React.FC = () => {
     newPage: number,
   ) => {
     setPage(newPage);
-    if(filters?.body) updateFilters({page:newPage});
+    updateFilters({page:newPage});
   };
 
   const handleChangeRowsPerPage = (
@@ -388,7 +394,7 @@ const InvioFatture : React.FC = () => {
     const newRows = parseInt(event.target.value, 10);
     setRowsPerPage(newRows);
     setPage(0);
-    if(filters?.body) updateFilters({page:0,rows:newRows});
+    updateFilters({page:0,rows:newRows});
   };
 
   const downloadRisultati = async () => {
@@ -426,6 +432,7 @@ const InvioFatture : React.FC = () => {
     setCount(0);
     setPage(0);
     setElementSelected([]);
+    setAllElementsSelected(false);
   };
 
   const onButtonFiltra = () => {
@@ -439,7 +446,8 @@ const InvioFatture : React.FC = () => {
       rows:rowsPerPage
     });
     // chiudo tutte le righe collapsed
-    
+    setElementSelected([]);
+    setAllElementsSelected(false);
     getLista(bodyFatturazione);
   };
 
@@ -458,6 +466,7 @@ const InvioFatture : React.FC = () => {
     setCount(0);
     setPage(0);
     setElementSelected([]);
+    setAllElementsSelected(false);
     getLista(newBody);
   };
 
@@ -536,8 +545,21 @@ const InvioFatture : React.FC = () => {
           statoInvio:currentRow.statoInvio,
           ragioneSociale:currentRow.ragioneSociale,
           numeroInvii:currentRow.numeroInvii,
-          dataFattura:currentRow.dataFattura
+          dataFattura:currentRow.dataFattura,
+          numeroFattura:currentRow.numeroFattura,
+          progressivo:currentRow.progressivo,
+          tipoDocumento:currentRow.tipoDocumento,
+          idEnte:currentRow.idEnte,
+          importo:currentRow.importo,
+          idDocumento:currentRow.idDocumento,
+          semestre:currentRow.semestre,
+          dataUltimaGenerazione:currentRow.dataUltimaGenerazione,
+          nomeFile:currentRow.nomeFile,
+          storicoInvii:currentRow.storicoInvii,
+          nota:currentRow.nota,
+          numeroDocumentoStorno:currentRow.numeroDocumentoStorno
         }];});
+
       return {
         checkboxStatus:true,
         key:"idFattura"
@@ -604,7 +626,7 @@ const InvioFatture : React.FC = () => {
     if(rowsCompleteRef.current.has(rowKey) && fattureCaricate){
       // ripristino la lista completa: alla riapertura i filtri del collapse ripartono vuoti
       setListaFatture((prev) => prev.map((item) => getRowKey(item) === rowKey ? { ...item, fatture: fattureCaricate } : item));
-      setCollapseDataLoading(false);
+      setCollapseRowLoading(rowKey, false);
       return fattureCaricate;
     }
 
@@ -642,7 +664,7 @@ const InvioFatture : React.FC = () => {
     };
 
     try{
-      setCollapseDataLoading(true);
+      setCollapseRowLoading(rowKey, true);
       // prima pagina: ricavo il totale dal count
       const firstRes = await fetchPage(1);
       const firstPage = mapCollapse(firstRes.data.fatture);
@@ -652,7 +674,7 @@ const InvioFatture : React.FC = () => {
       // mostro subito la prima pagina
       let allFatture = firstPage;
       updateRiga(allFatture);
-      setCollapseDataLoading(false);
+      setCollapseRowLoading(rowKey, false);
 
       // pagine successive in sequenza: la chiamata n+1 parte solo quando la n è risolta,
       // e ogni pagina viene aggiunta subito alla riga
@@ -671,7 +693,7 @@ const InvioFatture : React.FC = () => {
       }else{
         managePresaInCarico("ERROR_LIST_JSON_TO_SAP", dispatchMainState);
       }
-      setCollapseDataLoading(false);
+      setCollapseRowLoading(rowKey, false);
       return [];
     }finally{
       setLoadingRows((prev) => prev.filter((k) => k !== rowKey));
@@ -730,7 +752,9 @@ const InvioFatture : React.FC = () => {
     setShowLoader(true);
     const idsFatture = elementsSelected.map(el => el.idFattura );
     const fatturaTypo = elementsSelected[0];
-    const allFattureInsideMainRow = (listaFatture.find((el) => {
+    // fatture complete della riga: listaFatture può contenere solo quelle filtrate dal collapse,
+    // quindi uso prima la copia originale (altrimenti una fattura deselezionata e nascosta dal filtro non finirebbe tra le escluse)
+    const allFattureInsideMainRow = originalFattureRef.current[getRowKey(fatturaTypo)] || (listaFatture.find((el) => {
       return el.annoRiferimento === fatturaTypo.annoRiferimento &&  
       el.meseRiferimento === fatturaTypo.meseRiferimento &&
       el.tipologiaFattura === fatturaTypo.tipologiaFattura &&
@@ -776,8 +800,8 @@ const InvioFatture : React.FC = () => {
         await generazioneJsonInviate(token,profilo.nonce,bodyGenerazioneInviate);
       }
       
-      await getLista(bodyFatturazione);
       setLockIsActive(true);
+      await getLista(bodyFatturazione);
       managePresaInCarico("INSER_DELETE_WHITE_LIST", dispatchMainState);
       setNota("");
       setDataFatturaInvio(null);
@@ -804,7 +828,7 @@ const InvioFatture : React.FC = () => {
   // altri stati (re-invio): ogni fattura selezionata deve avere nota e numeroDocumentoStorno valorizzati
   const buttonGeneraDisabled = elementsSelected.length === 0 || (
     elementsSelected[0].statoInvio === "DA_INVIARE"
-      ? !isValidText2NotaPii(nota ?? "")
+      ? !isValidNotaInvioSap(nota ?? "")
       : invalidInputCount > 0 ||
         // fatture già inviate: la data fattura è obbligatoria e deve essere valida
         (hasFattureInviate(elementsSelected) && (dataFatturaInvio === null || isDateInvalid(dataFatturaInvio)))
@@ -830,7 +854,7 @@ const InvioFatture : React.FC = () => {
           extraCodeOnChange={(e)=>{
             setBodyFatturazione((prev)=> ({...prev, anno:Number(e)}));
             getMesi(e.toString());
-            getTipologieFattura({anno:bodyFatturazione.anno,mesi:[]});
+            getTipologieFattura({anno:Number(e),mesi:[]});
             setValueMultiselectTipologie([]);
             setValueSelectMonths([]);
           }}/>
@@ -935,11 +959,11 @@ const InvioFatture : React.FC = () => {
               onGenerate={openModalWithLoading}
               generateLoading={openingModal}
               onFilter={(filtri) => applyFiltersCollapse(row, filtri)}
-              onLoading={setCollapseDataLoading}
+              onLoading={(loading) => setCollapseRowLoading(getRowKey(row), loading)}
             />
           )}
           getAsyncDetails={handleGetDetailsRowCollapsed}
-          collapseDataLoading={collapseDataLoading}
+          collapseDataLoading={(row) => collapseLoadingRows.includes(getRowKey(row))}
           selectedRows={elementsSelected}
           //headerActionSort={headerAction}
           //setGridData={setGridData}
@@ -1022,7 +1046,7 @@ const ModalContentFattureSelezionate : React.FC<ModalContentFattureSelezionatePr
   dataFattura,
   setDataFattura
 }) => {
-  // "idStorno-component" e "nota-component" visibili solo se le fatture selezionate non sono "Da inviare" (statoInvio !== 0)
+  
   const showStornoNota = elementsSelected.some(el => el.statoInvio === "DA_INVIARE");
   // riferimento stabile: altrimenti tutte le righe memoizzate della tabella si ri-renderizzano
   const keyValueObjFiltered = useMemo(() => showStornoNota
@@ -1077,7 +1101,7 @@ const ModalContentFattureSelezionate : React.FC<ModalContentFattureSelezionatePr
             />
           </LocalizationProvider>
         </Box>}
-      {elementsSelected.find(el => el.statoInvio === "DA_INVIARE") && <NotaTextField error={nota.length < 10} onChange={setNota} value={nota}/>}
+      {elementsSelected.find(el => el.statoInvio === "DA_INVIARE") && <NotaTextField error={!isValidNotaInvioSap(nota)} onChange={setNota} value={nota}/>}
       
     </Box>
   );
@@ -1111,7 +1135,7 @@ const DilogContentList : React.FC<{array:ListItemData[]}> = ({ array = [] }) => 
             let colorChip:string|undefined = undefined;
             //let azione = "";
             if(nota?.azione === "RE_INVIATA"){
-              colorChip = '##B5E2B4';
+              colorChip = '#B5E2B4';
               //azione = 'Re-inviata';
             }else if(nota?.azione === "INVIATA"){
               colorChip = '#B5E2B4';

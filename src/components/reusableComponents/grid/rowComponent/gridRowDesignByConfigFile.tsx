@@ -20,7 +20,8 @@ interface GridRowsRendererProps<T ,K>{
   // detailsLoading: true finché sono in corso le chiamate del dettaglio della riga
   filterOnCollapse?:(element:any, detailsLoading?:boolean) => React.ReactNode,
   getAsyncDetails?:(currentRow:Record<string, any>,val?:boolean) => Promise<Record<string, any>[]> | void,
-  collapseDataLoading?:boolean,
+  // boolean: loader condiviso da tutte le righe; funzione: loader per singola riga
+  collapseDataLoading?:boolean | ((element:any) => boolean),
   selectedRows:K[],
   manageStateCheckbox?:(currentRow:Record<string, any>,val:string,array:Record<string, any>[]) => {verifyIfSelected:boolean,disabled:boolean},
   colSpanCollaps?:number,
@@ -53,6 +54,10 @@ const GridRowDesignByConfigFile=<T,K>({
   const [rowLoading, setRowLoading] = useState<RowLoading>("none");
  
 
+
+  const isCollapseLoading = typeof collapseDataLoading === "function"
+    ? collapseDataLoading(element)
+    : collapseDataLoading;
 
   let dataInsideCollapse = element[keyCollapse]||[];
   if (typeof dataInsideCollapse === 'string') {
@@ -139,7 +144,7 @@ const GridRowDesignByConfigFile=<T,K>({
                         ))}
                       </TableRow>
                     </TableHead>
-                    {collapseDataLoading ? (
+                    {isCollapseLoading ? (
                       <TableBody sx={{ borderColor: "white", borderWidth: "thick" }}>
                         <TableRow>
                           <TableCell 
@@ -190,7 +195,7 @@ const GridRowDesignByConfigFile=<T,K>({
                       </TableBody>
                     )}
                   </Table>
-                  {!collapseDataLoading && (
+                  {!isCollapseLoading && (
                     <CustomTablePagination
                       total={totalCollapse}
                       page={pageCollapse}

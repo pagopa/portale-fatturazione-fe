@@ -40,7 +40,8 @@ interface GridCustomProps<T,K> {
   manageCheckboxCollapse?:(currentRow:Record<string, any>) => Record<string, any>,
   filterOnCollapse?:(element:any, detailsLoading?:boolean) => React.ReactNode,
   getAsyncDetails?:(currentRow:Record<string, any>,val?:boolean) => Promise<Record<string, any>[]> | void,
-  collapseDataLoading?:boolean,
+  // boolean: loader condiviso da tutte le righe; funzione: loader per singola riga
+  collapseDataLoading?:boolean | ((element:any) => boolean),
   selectedRows?:K[],
   manageStateCheckbox?:(currentRow:Record<string, any>,val:string,array:Record<string, any>[]) => {verifyIfSelected:boolean,disabled:boolean},
   colSpanCollaps?:number,

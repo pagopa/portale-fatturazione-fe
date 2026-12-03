@@ -359,7 +359,7 @@ const Messaggi : React.FC = () => {
                 disableDownload = true;
               }else if(item.stato === '1'){
                 statoMessaggio = 'IN ELABORAZIONE';
-                colorMessaggio = "info";
+                colorMessaggio = "warning";
                 disableDownload = true;
               }else if(item.stato === '2'){
                 statoMessaggio = 'ELABORATO';
