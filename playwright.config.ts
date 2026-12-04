@@ -26,6 +26,20 @@ export default defineConfig({
         baseURL: 'http://localhost:3000',
         storageState: 'tests/playwright/.auth/user.json',
       },
+      // i test admin girano solo nel progetto admin
+      testIgnore: /tests[\\/]admin[\\/]/,
+      dependencies: ['setup'],
+    },
+
+    {
+      name: 'chromium-admin',
+      testMatch: /tests[\\/]admin[\\/].*\.spec\.ts/,
+      use: {
+        ...devices['Desktop Chrome'],
+        headless: false,
+        baseURL: 'http://localhost:3000',
+        storageState: 'tests/playwright/.auth/admin.json',
+      },
       dependencies: ['setup'],
     }
   ],
