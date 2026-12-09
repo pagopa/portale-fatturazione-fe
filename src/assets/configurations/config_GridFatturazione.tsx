@@ -81,7 +81,7 @@ const makeActionFun = (obj) => {
 
 export const headersObjGridDocemessiSend : HeaderGridCustom[] = [
   { label: "", align: "center", width: "30px", keyValue: "collaps", typeColumn: "collaps" },
-  { label: "Ragione sociale", align: "center", width: "200px", keyValue: "ragionesociale", typeColumn: "ragionesociale", applyCss: true,makeActionFun:makeActionFun},
+  { label: "Ragione sociale", align: "center", width: "300px", keyValue: "ragionesociale", typeColumn: "ragionesociale", applyCss: true,makeActionFun:makeActionFun},
   { label:"Azioni",align:"center",width:"100px",keyValue: "azione", typeColumn: "action",funToManipulateValue:getActionDocumentiEmessiSend, keyToManipulateData:"azione"},
   { label: "Data Fattura", align: "center", width: "180px", keyValue: "dataFattura", typeColumn: "data-exeption",funToManipulateValue:formatDateString },
   { label: "Elaborazione", align: "center", width: "160px", keyValue: "eleborazione", typeColumn: "chip-tooltip" ,funToManipulateValue:getChipElaborazione, keyToManipulateData:"inviata"},

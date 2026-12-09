@@ -1,7 +1,7 @@
 import { HeaderGridCustom } from "../../components/reusableComponents/grid/gridCustom";
 
 export const headerRelEnte: HeaderGridCustom[] = [
-  { label: "Ragione Sociale", align: "center", width: "180px", keyValue: "ragioneSociale",typeColumn:"ragionesociale",makeAction:true, applyCss:true },
+  { label: "Ragione Sociale", align: "center", width: "350px", keyValue: "ragioneSociale",typeColumn:"ragionesociale",makeAction:true, applyCss:true },
   { label: "Tipologia Fattura", align: "center", width: "180px", keyValue: "tipologiaFattura", typeColumn:"string" },
   { label: "Tipo Contratto", align: "center", width: "150px", keyValue: "tipologiaContratto" , typeColumn:"string"},
   { label: "Reg. Es. PDF", align: "center", width: "150px", keyValue: "firmata", typeColumn:"string" },
@@ -17,7 +17,7 @@ export const headerRelEnte: HeaderGridCustom[] = [
 ];
 
 export const headerRelAdmin: HeaderGridCustom[] = [
-  { label: "Ragione Sociale", align: "center", width: "180px", keyValue: "ragioneSociale", typeColumn:"ragionesociale",makeAction:true, applyCss:true},
+  { label: "Ragione Sociale", align: "center", width: "350px", keyValue: "ragioneSociale", typeColumn:"ragionesociale",makeAction:true, applyCss:true},
   { label: "Tipologia Fattura", align: "center", width: "180px", keyValue: "tipologiaFattura", typeColumn:"string" },
   { label: "Tipo Contratto", align: "center", width: "150px", keyValue: "tipologiaContratto" , typeColumn:"string"},
   { label: "Reg. Es. PDF", align: "center", width: "150px", keyValue: "firmata", typeColumn:"string"  },

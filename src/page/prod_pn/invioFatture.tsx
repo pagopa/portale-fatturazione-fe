@@ -1147,6 +1147,7 @@ const DilogContentList : React.FC<{array:ListItemData[]}> = ({ array = [] }) => 
                 <ListItem alignItems="flex-start">
                   <ListItemText
                     primary={nota.testo}
+                    secondaryTypographyProps={{ component: "div" }}
                     secondary={
                       <>
                         <Stack direction="row" spacing={1} alignItems="center" component="span">
