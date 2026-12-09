@@ -260,15 +260,6 @@ const ModalContestazione : React.FC <ModalContestazioneProps> = ({setOpen, open,
     }));
   };
 
-  /*
-  const requiredString = (string:string ) =>{
-    YupString.required().validate(string).then(()=>{
-      console.log('prova');
-    }).catch(()=>{
-      console.log('prova errore');
-    });
-  };*/
-
   const handleClose = () => {
     setOpen(false);
   };

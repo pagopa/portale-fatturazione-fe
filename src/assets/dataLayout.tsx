@@ -204,8 +204,8 @@ export const preLoginLinks: PreLoginFooterLinksType = {
 
 export const products:ProductEntity[] = [
   {
-    id: 'prod-pn',
-    title:'SEND - Servizio Notifiche Digitali',
+    id: 'prod-appio',
+    title:'App IO',
     productUrl:"",
     linkType:"external"
   },
@@ -214,7 +214,13 @@ export const products:ProductEntity[] = [
     title:'Piattaforma pagoPA',
     productUrl:"",
     linkType:"external"
-  }
+  },
+  {
+    id: 'prod-pn',
+    title:'SEND - Servizio Notifiche Digitali',
+    productUrl:"",
+    linkType:"external"
+  },
 ];
 
 export const arrayProducts:ProductEntity[] = [

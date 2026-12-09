@@ -14,6 +14,7 @@ import MainFilter from '../mainFilter';
 import { gestioneFattureInserisci, getAnniGestioneFattureAzione, getMesiGestioneFattureAzione } from '../../../api/apiPagoPa/gestioneFatturePA/api';
 import { formatDate, isValidText2NotaPii, isValidTextNotaPii } from '../../../reusableFunction/function';
 import { month as NOMI_MESI} from '../../../reusableFunction/reusableArrayObj';
+import { ManageErrorResponse } from '../../../types/typesGeneral';
 
 
 const style = {
@@ -30,14 +31,14 @@ const style = {
 
 export interface ModalAggiungiProps {
   open:{
-      open:boolean,
-      sentence:React.ReactNode|string,
-      buttonIsVisible?:boolean|null,
-      loaderIsVisible?:boolean,
-      sentenceLoader?:string,
-      labelButton?:string,
-      actionButton?:()=>void,icon?:React.ElementType
-      },
+    open:boolean,
+    sentence:React.ReactNode|string,
+    buttonIsVisible?:boolean|null,
+    loaderIsVisible?:boolean,
+    sentenceLoader?:string,
+    labelButton?:string,
+    actionButton?:()=>void,icon?:React.ElementType
+  },
   setOpen:React.Dispatch<SetStateAction<any>>,
   getLista:any
 }
@@ -270,7 +271,7 @@ const ModalAggiungi : React.FC<ModalAggiungiProps> = ({open,setOpen,getLista}) =
           <div className='d-flex justify-content-between'>
             <div className='d-flex align-items-center justify-content-start'>
               <Typography  id="modal-modal-title" variant="h6" component="h2">
-    Inserisci gli enti nella lista
+                Inserisci gli enti nella lista
               </Typography>
             </div>
             <div className="d-flex align-items-center justify-content-end">

@@ -20,21 +20,28 @@ const MenuProps = {
 
 
 export default function MultipleSelectProdotti({setProductSelected}) {
-
+  const ORDINE_PRODOTTI = ["prod-appio",  "prod-pagopa", "prod-pn"];
   const mainState = useGlobalStore(state => state.mainState);
   const [valueSelect, setValueSelect] = React.useState('');
   const [openSelect, setOpenselect] = React.useState(false);
 
+  function ordine(prodotto: string) {
+    const index = ORDINE_PRODOTTI.indexOf(prodotto);
+    return index === -1 ? Number.MAX_SAFE_INTEGER : index; // unknown products go last
+  }
+
+  const productOrdered = mainState.prodotti.sort((a, b) => ordine(a.prodotto) - ordine(b.prodotto));
+
   React.useEffect(()=>{
     setOpenselect(true);
   },[]);
-  
-  
+
+
   const handleChange = (event) => {
     const {
       target: { value },
     } = event;
-    setProductSelected(mainState.prodotti.find((el:any) => el.prodotto === value));
+    setProductSelected(mainState.prodotti.find((el:ProfiloObject) => el.prodotto === value));
     setValueSelect(value);
   };
 
@@ -52,12 +59,14 @@ export default function MultipleSelectProdotti({setProductSelected}) {
           input={<OutlinedInput label="Cerca prodotto" />}
           MenuProps={MenuProps}
         >
-          {mainState.prodotti.map((el:ProfiloObject) => {
+          {productOrdered.map((el:ProfiloObject) => {
             let name = el?.prodotto;
-            if(el?.prodotto === 'prod-pagopa'){
-              name = 'Piattaforma pagoPA';
-            }else if(el?.prodotto === 'prod-pn'){
+            if(el?.prodotto === 'prod-pn'){
               name = 'SEND - Servizio Notifiche Digitali';
+            }else if(el?.prodotto === 'prod-pagopa'){
+              name = 'Piattaforma pagoPA';
+            }else if(el?.prodotto === 'prod-appio'){
+              name = 'AppIO';
             }
             return (
               <MenuItem key={el.jwt} value={el.prodotto}>

@@ -54,10 +54,15 @@ import DocStorico from '../page/ente/docConStorico';
 import Messaggi from '../page/messaggi';
 //import EmailPsp from '../page/prod_pagopa/emailpsp';
 import { useEffect } from 'react';
-import { authVerify, authVerifyIsLoggedEnte, authVerifyIsLoggedProdPn, authVerifyIsLoggedSend, authVerifyIfEnteAllowRelSection, authVerifyPageProdotto } from '../loaderRoutes/loaderAuthVerify';
+import { authVerify, authVerifyIsLoggedEnte, authVerifyIsLoggedProdPn, authVerifyIsLoggedSend, authVerifyIfEnteAllowRelSection, authVerifyPageProdotto, authVerifyIsLoggedProdAppIo } from '../loaderRoutes/loaderAuthVerify';
 import DocSospesiSend from '../page/prod_pn/docSospesiSend';
 import DocStoricoSend from '../page/prod_pn/docStoricoSend';
 import GestioneFatture from '../page/prod_pn/gestioneFatture';
+import SideNavAppIo from '../layout/sideNavs/sideNavAppIo';
+import AnagraficaAppio from '../page/prod_appio/anagraficaappio';
+import DocumentiContabiliAppio from '../page/prod_appio/documentiContabiliappio';
+import DettaglioDocContabileAppIo from '../page/prod_appio/dettaglioDocContabileAppio';
+
 
 
 const RouteProfile = () => {
@@ -89,7 +94,6 @@ export default RouteProfile;
 const router2 = createBrowserRouter([
   {
     path: "/",
-    Component:LayoutLoggedOut,
     errorElement: <RouteErrorBoundary />,
     loader:authVerify,
     children: [
@@ -97,26 +101,16 @@ const router2 = createBrowserRouter([
         index: true,
         element: <RoleBasedIndexRedirect />
       },
-      { 
-        path: "azureLogin",
-        Component: AzureLogin, 
-      },
+      // layout solo per le pagine da utente non loggato (route senza path)
       {
-        path: "azure",
-        Component: Azure,
-      },
-      {
-        path: "auth",
-        Component: Auth,
-      },
-      {
-        path: "selezionaprodotto",
-        loader:authVerifyPageProdotto,
-        Component: AuthAzureProdotti,
-      },
-      {
-        path: "auth/azure",
-        Component: AuthAzure,
+        Component: LayoutLoggedOut,
+        children: [
+          { path: "azureLogin", Component: AzureLogin },
+          { path: "azure", Component: Azure },
+          { path: "auth", Component: Auth },
+          { path: "selezionaprodotto", loader:authVerifyPageProdotto, Component: AuthAzureProdotti },
+          { path: "auth/azure", Component: AuthAzure },
+        ],
       },
       {
         path: "send",
@@ -157,10 +151,22 @@ const router2 = createBrowserRouter([
           { index: true, element: <Navigate to={PathRoutePf.ANAGRAFICAPSP} replace /> },
           { path:PathRoutePf.ANAGRAFICAPSP, Component: AnagraficaPsp },
           { path:PathRoutePf.DOCUMENTICONTABILI, Component: DocumentiContabili },
-          { path:PathRoutePf.DETTAGLIO_DOC_CONTABILE, Component: DettaglioDocContabile },
+          { path:PathRoutePf.DETTAGLIO_DOC_CONTABILE+"/:contractId/:yearQuarter/:numero", Component: DettaglioDocContabile },
           { path:PathRoutePf.KPI, Component: KpiPagamenti },
           { path: PathRoutePf.MESSAGGI, Component: Messaggi },
           // { path: PathRoutePf.EMAIL_PSP, Component: EmailPsp }
+        ],
+      },
+      {
+        path: "appio",
+        loader:authVerifyIsLoggedProdAppIo,
+        Component: () => <LayoutAzure sideNav={<SideNavAppIo />} />,
+        children: [
+          { index: true, element: <Navigate to={PathRoutePf.ANAGRAFICAAPPIO} replace /> },
+          { path:PathRoutePf.ANAGRAFICAAPPIO, Component: AnagraficaAppio },
+          { path:PathRoutePf.DOCUMENTICONTABILIAPPIO, Component: DocumentiContabiliAppio },
+          { path:PathRoutePf.DETTAGLIO_DOC_CONTABILE_APPIO+"/:contractId/:yearQuarter", Component: DettaglioDocContabileAppIo },
+          { path:PathRoutePf.MESSAGGI, Component: Messaggi }
         ],
       },
       {
@@ -253,17 +259,16 @@ function RouteErrorBoundary() {
         <Box sx={style}>
           <div className='text-center'>
             <Typography fontSize={"2.2rem"} fontWeight={900} id="modal-modal-title" variant="h4" component="h2">
-            ERRORE!
+              ERRORE!
             </Typography>
             <Typography fontSize={"1.15rem"} fontWeight={500}   id="modal-modal-description" sx={{ mt: 2 }}>
               {`${location.pathname.split("/")?.filter(Boolean)?.pop() } V.${import.meta.env.VITE_APP_VERSION}`||`Generic V.${import.meta.env.VITE_APP_VERSION}`}
             </Typography>
                         
             <Typography fontSize={"1.15rem"} fontWeight={500} id="modal-modal-description" sx={{ mt: 2 }}>
-            Contattare l'assistenza.
+              Contattare l'assistenza.
             </Typography>
-          </div>
-                   
+          </div>   
           <div className='container_buttons_modal d-flex justify-content-center'>
             <Button 
               sx={{marginRight:'20px'}} 
@@ -274,8 +279,7 @@ function RouteErrorBoundary() {
               sx={{marginRight:'20px'}} 
               variant='outlined'
               onClick={handleCopy}
-            >Copia Errore</Button>
-                      
+            >Copia Errore</Button>      
           </div>
         </Box>
       </Modal>

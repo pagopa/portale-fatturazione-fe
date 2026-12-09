@@ -3,27 +3,18 @@ import { HeaderGridCustom } from "../../components/reusableComponents/grid/gridC
 import DeleteIcon from '@mui/icons-material/Delete';
 import UpdateIcon from '@mui/icons-material/Update';
 import { formatDateString } from "../../reusableFunction/function";
+import DoDisturbOnIcon from '@mui/icons-material/DoDisturbOn';
+
 
 
 const getActionDocumentiEmessiSend = (obj,fun) => {
-  return (
-    <Box sx={{ display: "flex", justifyContent: "center" }}>
-      {(obj.tipologiaFattura !== "ACCONTO" && obj.tipologiaFattura !== "ANTICIPO") ? 
-        <Tooltip title={obj.inviata === 0 ? "Posticipa" : null}>
+
+  if(obj.azione === 'ELIMINA'){
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center" }}>
+        <Tooltip title={obj.inviata === 0 ? "Elimina" : null}>
           <span>
             <IconButton
-              disabled={(obj.inviata === 0 )? false : true}
-              size="medium"
-              onClick={() => fun(obj,"posticipa")}
-            >
-              <UpdateIcon />
-            </IconButton>
-          </span>
-        </Tooltip>
-        : <Tooltip title={obj.inviata === 0 ? "Elimina" : null}>
-          <span>
-            <IconButton
-              disabled={(obj.inviata === 0 )? false : true}
               size="medium"
               onClick={() => fun(obj,"eliminazione")}
             >
@@ -31,9 +22,41 @@ const getActionDocumentiEmessiSend = (obj,fun) => {
             </IconButton>
           </span>
         </Tooltip>
-      }
-    </Box>
-  );};
+      </Box>
+    );
+  }else if(obj.azione === 'POSTICIPA'){
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center" }}>
+        <Tooltip title={obj.inviata === 0 ? "Posticipa" : null}>
+          <span>
+            <IconButton
+              size="medium"
+              onClick={() => fun(obj,"posticipa")}
+            >
+              <UpdateIcon />
+            </IconButton>
+          </span>
+        </Tooltip>
+      </Box>
+    );
+  }else{
+    return (
+      <Box sx={{ display: "flex", justifyContent: "center" }}>
+        <Tooltip title={obj.inviata === 0 ? "Posticipa" : null}>
+          <span>
+            <IconButton
+              disabled={true}
+              size="medium"
+            >
+              <DoDisturbOnIcon/>
+            </IconButton>
+          </span>
+        </Tooltip>
+      </Box>
+    );
+  }
+ 
+};
 
 const getChipElaborazione = (row) =>{
   let tooltipObj:any= {label:'Non Inviata',title:'La fattura non è stata inviata'};
@@ -50,10 +73,6 @@ const getChipElaborazione = (row) =>{
   return tooltipObj;
 };
 
-const getStatoFattura = (obj) =>{
-  return "Emessa";
-};
-
 const makeActionFun = (obj) => {
   if(obj.cancellata === true) return false;
   return true;
@@ -62,7 +81,7 @@ const makeActionFun = (obj) => {
 
 export const headersObjGridDocemessiSend : HeaderGridCustom[] = [
   { label: "", align: "center", width: "30px", keyValue: "collaps", typeColumn: "collaps" },
-  { label: "Ragione sociale", align: "center", width: "200px", keyValue: "ragionesociale", typeColumn: "ragionesociale", applyCss: true,makeActionFun:makeActionFun},
+  { label: "Ragione sociale", align: "center", width: "300px", keyValue: "ragionesociale", typeColumn: "ragionesociale", applyCss: true,makeActionFun:makeActionFun},
   { label:"Azioni",align:"center",width:"100px",keyValue: "azione", typeColumn: "action",funToManipulateValue:getActionDocumentiEmessiSend, keyToManipulateData:"azione"},
   { label: "Data Fattura", align: "center", width: "180px", keyValue: "dataFattura", typeColumn: "data-exeption",funToManipulateValue:formatDateString },
   { label: "Elaborazione", align: "center", width: "160px", keyValue: "eleborazione", typeColumn: "chip-tooltip" ,funToManipulateValue:getChipElaborazione, keyToManipulateData:"inviata"},
@@ -81,7 +100,7 @@ export const headersObjGridDocemessiSend : HeaderGridCustom[] = [
 
 export const headersObjGridDocemessiSendCollapse: HeaderGridCustom[] = [
   { label: "Numero Linea", align: "center", width: "100px", keyValue: "numerolinea", typeColumn: "number" },
-  { label: "Codice Materiale", align: "center", width: "100px", keyValue: "codiceMateriale", typeColumn: "string" },
+  { label: "Codice Materiale", align: "center", width: "180px", keyValue: "codiceMateriale", typeColumn: "string" },
   { label: "Imponibile", align: "center", width: "100px", keyValue: "imponibile", typeColumn: "euro-number" },
   { label: "Periodo di Riferimento", align: "center", width: "100px", keyValue: "periodoRiferimento", typeColumn: "string" },
   { label: "Periodo di Fatturazione", align: "center", width: "100px", keyValue: "periodoFatturazione", typeColumn: "string" },

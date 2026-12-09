@@ -205,7 +205,7 @@ const ModuloCommessaElencoUtPa: React.FC = () => {
                   size="medium"
                 >
                   <InputLabel>
-                            Filtra per anno
+                    Filtra per anno
                   </InputLabel>
                   <Select
                     label="Filtra per anno"
@@ -234,7 +234,7 @@ const ModuloCommessaElencoUtPa: React.FC = () => {
                   getListaCommessaGrid(valueSelect);
                   updateFilters({valueSelect,pathPage:PathPf.LISTA_COMMESSE});
                 }} variant="contained" disabled={valueSelect === ''}>
-                                    Filtra
+                  Filtra
                 </CustomButton>
                 {valueSelect !== '' &&
                   <CustomButton sx={{marginLeft:"40px"}} onClick={()=>{
@@ -242,7 +242,7 @@ const ModuloCommessaElencoUtPa: React.FC = () => {
                     getListaCommessaGrid('');
                     resetFilters();
                   }} variant="text" disabled={valueSelect === ''}>
-                                    Annulla filtri
+                    Annulla filtri
                   </CustomButton>
                 }
               </Box>

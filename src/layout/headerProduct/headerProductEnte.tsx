@@ -41,7 +41,7 @@ const HeaderProductEnte : React.FC = () => {
     getCount();
     document.addEventListener('visibilitychange', handleVisibilityChange);
     return () => {
-      // eslint-disable-next-line no-undef
+       
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   },[]);
@@ -93,31 +93,31 @@ const HeaderProductEnte : React.FC = () => {
       let response;
 
       switch (profilo.profilo) {
-      case "CON":
-        response = await axios.get(
-          `${url}/api/notifiche/consolidatore/richiesta/count?nonce=${profilo.nonce}`,
-          {
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          }
-        );
-        break;
+        case "CON":
+          response = await axios.get(
+            `${url}/api/notifiche/consolidatore/richiesta/count?nonce=${profilo.nonce}`,
+            {
+              headers: {
+                Authorization: "Bearer " + token,
+              },
+            }
+          );
+          break;
 
-      case "REC":
-        response = await axios.get(
-          `${url}/api/notifiche/recapitista/richiesta/count?nonce=${profilo.nonce}`,
-          {
-            headers: {
-              Authorization: "Bearer " + token,
-            },
-          }
-        );
-        break;
+        case "REC":
+          response = await axios.get(
+            `${url}/api/notifiche/recapitista/richiesta/count?nonce=${profilo.nonce}`,
+            {
+              headers: {
+                Authorization: "Bearer " + token,
+              },
+            }
+          );
+          break;
 
-      default:
-        response = await getMessaggiCountEnte(token, profilo.nonce);
-        break;
+        default:
+          response = await getMessaggiCountEnte(token, profilo.nonce);
+          break;
       }
 
       setCountMessages(response.data);

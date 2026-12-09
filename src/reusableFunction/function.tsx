@@ -138,32 +138,32 @@ export const getIdByTipo = (string:string, array:ArrayTipologieCommesse[]) =>{
 
 export const findStatoContestazioni = (code:number) => {
   switch (code) {
-  case 0:
-    return "Caricamento file";
-  case 1:
-    return "Inelaborazione";
-  case 2:
-    return "Notifiche inesistenti";
-  case 3:
-    return "Notifiche non associate all'Ente xxx";
-  case 4:
-    return "Notifiche dell'Ente con contratto diverso da: {idContratto}";
-  case 5:   
-    return "Notifiche non nello stesso periodo di riferimento: {anno} {mese}";
-  case 6:
-    return "Notifiche già fatturate o asseverate";
-  case 7:
-    return "Notifiche che non si possono annullare";
-  case 8:
-    return "Notifiche che non si possono contestare";
-  case 9:
-    return "Notifiche che non si possono accettare";
-  case 10:
-    return "Notifiche che non si possono rifiutare";
-  case 11:
-    return "Processo completato";
-  default:
-    return "Caricamento file";
+    case 0:
+      return "Caricamento file";
+    case 1:
+      return "Inelaborazione";
+    case 2:
+      return "Notifiche inesistenti";
+    case 3:
+      return "Notifiche non associate all'Ente xxx";
+    case 4:
+      return "Notifiche dell'Ente con contratto diverso da: {idContratto}";
+    case 5:   
+      return "Notifiche non nello stesso periodo di riferimento: {anno} {mese}";
+    case 6:
+      return "Notifiche già fatturate o asseverate";
+    case 7:
+      return "Notifiche che non si possono annullare";
+    case 8:
+      return "Notifiche che non si possono contestare";
+    case 9:
+      return "Notifiche che non si possono accettare";
+    case 10:
+      return "Notifiche che non si possono rifiutare";
+    case 11:
+      return "Processo completato";
+    default:
+      return "Caricamento file";
             
   }
 };
@@ -499,6 +499,21 @@ export function isValidText2NotaPii(str: string): boolean {
   return words.length >= 3;
 }
 
+// nota Invio a SAP: almeno 3 parole, tra 10 e 500 caratteri (spazi iniziali/finali esclusi)
+export function isValidNotaInvioSap(str: string): boolean {
+  const trimmed = (str ?? "").trim();
+  if (trimmed.length < 10 || trimmed.length > 500) return false;
+
+  const words = trimmed.match(/[A-Za-zÀ-ÖØ-öø-ÿ*]+/g) || [];
+  return words.length >= 3;
+}
+
+const regexNumerico10 = /^\d{10}$/;
+
+export function isValidNumeroDocumentoStorno(str: string): boolean {
+  return regexNumerico10.test((str ?? "").trim());
+}
+
 /* se vogliamo implementare l'errore anche solo con gli asterischi
 function isValidText(str: string): boolean {
   const trimmed = str.trim();
@@ -512,3 +527,4 @@ function isValidText(str: string): boolean {
 
   return true;
 } */
+

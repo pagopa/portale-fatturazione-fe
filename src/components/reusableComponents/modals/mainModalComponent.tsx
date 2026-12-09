@@ -1,6 +1,7 @@
 import * as React from 'react';
 import Box from '@mui/material/Box';
 import Modal from '@mui/material/Modal';
+import { Button } from '@mui/material';
 
 interface MainModalComponentProps {
   open: boolean;
@@ -9,6 +10,8 @@ interface MainModalComponentProps {
   width?: string | number;
   closeOnBackdropClick?: boolean;
   disableClose?: boolean; // se true, impedisce completamente la chiusura (es. durante un loading)
+  action?: () => void;
+  buttonDisabled?:boolean
 }
 
 const style = {
@@ -21,7 +24,6 @@ const style = {
   p: 4,
   borderRadius: '20px',
 };
-
 const MainModalComponent: React.FC<MainModalComponentProps> = ({
   open,
   setOpen,
@@ -29,6 +31,8 @@ const MainModalComponent: React.FC<MainModalComponentProps> = ({
   width = "400px",
   closeOnBackdropClick = false,
   disableClose = false,
+  action,
+  buttonDisabled=false
 }) => {
   const handleClose = (event: object, reason: string) => {
     if (disableClose) return;
@@ -43,6 +47,9 @@ const MainModalComponent: React.FC<MainModalComponentProps> = ({
     >
       <Box sx={{ ...style, width }}>
         {children}
+        <div className='container_buttons_modal d-flex justify-content-center mt-5'>
+          <Button disabled={buttonDisabled} variant='contained' onClick={action} >Prosegui</Button>
+        </div>
       </Box>
     </Modal>
   );

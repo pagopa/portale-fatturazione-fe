@@ -406,8 +406,8 @@ const Fatturazione : React.FC = () =>{
     }));
   };
 
-  const onButtonSap = (who) => {
-    setOpenSapModal((prev)=>({...prev,...{show:true,who}}));
+  const onButtonSap = () => {
+    navigate(PathPf.JSON_TO_SAP);
   };
 
   const clearOnChangeFilter = () => {
@@ -662,7 +662,7 @@ const Fatturazione : React.FC = () =>{
             setValueMultiselectTipologie([]);
             setValueAutocomplete([]);
           }}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"select_key_value"}
           inputLabel={"Mese"}
@@ -680,7 +680,7 @@ const Fatturazione : React.FC = () =>{
             getTipologieFatturazione(bodyFatturazione.anno,value,bodyFatturazione.cancellata);
             setValueMultiselectTipologie([]);            
           }}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"select_key_value"}
           inputLabel={"Stato"}
@@ -699,7 +699,7 @@ const Fatturazione : React.FC = () =>{
             getTipologieFatturazione(bodyFatturazione.anno,bodyFatturazione.mese,value);
             setValueMultiselectTipologie([]);       
           }}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"multi_checkbox"}
           inputLabel={"Tipologia Fattura"}
@@ -717,8 +717,7 @@ const Fatturazione : React.FC = () =>{
             setBodyFatturazione((prev) => ({...prev,...{tipologiaFattura:e}}));
           }}
           iconMaterial={RenderIcon("invoice",true)}
-                    
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"multi_checkbox"}
           inputLabel={"Rag. Soc. Ente"}
@@ -733,7 +732,7 @@ const Fatturazione : React.FC = () =>{
           keyDescription={"descrizione"}
           keyValue={"idEnte"}
           keyBody={"idEnti"}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"multi_checkbox"}
           inputLabel={"Data Fattura"}
@@ -750,7 +749,7 @@ const Fatturazione : React.FC = () =>{
             setValueMultiselectDateTipologie(e);
           }}
           iconMaterial={RenderIcon("date",true)}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"select_key_value"}
           inputLabel={"Tipologia contratto"}
@@ -767,7 +766,7 @@ const Fatturazione : React.FC = () =>{
             setBodyFatturazione((prev)=>({...prev,...{idTipoContratto:val}}));
           }}
           iconMaterial={RenderIcon("contract")}
-        ></MainFilter>
+        />
         <MainFilter 
           filterName={"select_key_value"}
           inputLabel={"Stato Invio"}
@@ -783,7 +782,7 @@ const Fatturazione : React.FC = () =>{
             const value = Number(e);
             setBodyFatturazione((prev)=>({...prev,...{inviata:value}}));
           }}
-        ></MainFilter>
+        />
       </ResponsiveGridContainer>
       <FilterActionButtons 
         onButtonFiltra={onButtonFiltra} 
@@ -791,35 +790,28 @@ const Fatturazione : React.FC = () =>{
         statusAnnulla={statusAnnulla} 
         actionButton={[
           {
-            onButtonClick: () => onButtonSap(0),
+            onButtonClick: () => onButtonSap(),
             variant: "outlined",
-            icon:{name:"preview" },
-            disabled:disableButtonSap,
-            tooltipMessage:"Invia a SAP",
+            icon:{name:"upload-file"},
+            disabled:false,
+            tooltipMessage:"Invio a SAP",
             withText:false
-          },{
-            onButtonClick: () => navigate(PathPf.JSON_TO_SAP),
-            variant: "outlined",
-            icon:{name:"iso_share" },
-            tooltipMessage:"Invio fatture",
-            withText:false
-          },
-              
+          }    
         ]}
       />
       <ActionTopGrid
         actionButtonRight={[{
-          onButtonClick:downloadListaReportFatturazione,
+          onButtonClick: downloadListaReportFatturazione,
           variant: "outlined",
           label: "Download Report",
-          icon:{name:"download"},
-          disabled:(gridData.length === 0)
-        },{
-          onButtonClick:downloadListaFatturazione,
+          icon: { name: "download" },
+          disabled: (gridData.length === 0)
+        }, {
+          onButtonClick: downloadListaFatturazione,
           variant: "outlined",
           label: "Download Risultati",
-          icon:{name:"download"},
-          disabled:(gridData.length === 0)
+          icon: { name: "download" },
+          disabled: (gridData.length === 0)
         }]}/>
       <GridCustom
         nameParameterApi='docEmessiSend'

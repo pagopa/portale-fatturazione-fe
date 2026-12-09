@@ -12,7 +12,6 @@ import MainFilter from '../../components/reusableComponents/mainFilter';
 import { useGlobalStore } from "../../store/context/useGlobalStore";
 import { headerAnagraficaPsp } from "../../assets/configurations/conf_GridAnagraficaPsp";
 
-
 const AnagraficaPsp:React.FC = () =>{
 
   const mainState = useGlobalStore(state => state.mainState);
@@ -21,7 +20,6 @@ const AnagraficaPsp:React.FC = () =>{
   const token =  mainState.profilo.jwt;
   const profilo =  mainState.profilo;
 
-   
   const [gridData, setGridData] = useState<GridElementListaPsp[]>([]);
 
   const [filtersDownload, setFiltersDownload] = useState<RequestBodyListaAnagraficaPsp>({
@@ -62,6 +60,8 @@ const AnagraficaPsp:React.FC = () =>{
     getYears();
   },[]);
 
+
+  //TODO: togli use effect
   useEffect(()=>{
     if(year !== '' && !isInitialRender.current){
       setValueQuarters([]);
@@ -154,8 +154,7 @@ const AnagraficaPsp:React.FC = () =>{
     await getListaNamePsp(token, profilo.nonce, {name:textValue} )
       .then((res)=>{
         setDataSelect(res.data);
-      })
-      .catch(((err)=>{
+      }).catch(((err)=>{
         manageError(err,dispatchMainState); 
       }));
   };
@@ -356,7 +355,7 @@ const AnagraficaPsp:React.FC = () =>{
           keyValue={"abi"}
           keyDescription={"abi"}
           keyBody={"abi"}
-        ></MainFilter>                  
+        ></MainFilter>         
       </ResponsiveGridContainer>
       <FilterActionButtons 
         onButtonFiltra={onButtonFiltra} 
@@ -368,7 +367,7 @@ const AnagraficaPsp:React.FC = () =>{
           onButtonClick: () => onDownloadButton(),
           variant: "outlined",
           label: "Download risultati",
-          icon:{name:"download" },
+          icon:{name:"download"},
           disabled:( gridData.length === 0 || getListaLoading )
         }]}
       />      
