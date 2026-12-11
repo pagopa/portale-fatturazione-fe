@@ -136,7 +136,6 @@ const router2 = createBrowserRouter([
           { path: PathRoutePf.MESSAGGI, Component: Messaggi },
           { path: PathRoutePf.ACCERTAMENTI, Component: Accertamenti },
           { path: PathRoutePf.JSON_TO_SAP, Component: InvioFatture },
-          { path: PathRoutePf.JSON_TO_SAP_DETAILS, Component: InvioFattureDetails },
           { path: PathRoutePf.ORCHESTRATORE, Component: ProcessiOrchestartore },
           { path: PathRoutePf.LISTA_STORICO_DOCUMENTI_SEND, Component:  DocStoricoSend },
           { path: PathRoutePf.DOCUMENTI_SOSPESI_SEND, Component:  DocSospesiSend },

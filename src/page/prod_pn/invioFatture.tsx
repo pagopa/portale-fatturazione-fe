@@ -1023,8 +1023,6 @@ const InvioFatture : React.FC = () => {
 };
 export default InvioFatture;
 
-
-
 export const checkIfElementSelected = (arraySel, row) =>{
   return !arraySel.find((el) =>{
     return el.annoRiferimento === row.annoRiferimento &&
@@ -1137,9 +1135,7 @@ const ModalContentFattureSelezionate : React.FC<ModalContentFattureSelezionatePr
           value={nota}
           disabled={invioOrdinario}/>
       </>
-     
       }
-      
     </Box>
   );
 };

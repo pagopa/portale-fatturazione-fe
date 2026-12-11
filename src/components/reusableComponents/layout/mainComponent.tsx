@@ -289,8 +289,23 @@ export const ActionTopGrid = ({actionButtonRight,actionButtonLeft,counter=0,mess
             }}
           >  {<Box>
               { message ?
-                <Toolbar sx={{bgcolor:"rgba(255, 152, 0, 0.12)"}}>
-                  <Typography sx={{ flex: '1 1 100%' }} color="inherit" variant="subtitle1" component="div" role="status">
+                <Toolbar
+                  sx={{
+                    bgcolor:"rgba(255, 152, 0, 0.12)",
+                    // su schermi piccoli: altezza libera e padding ridotto, il testo va a capo
+                    minHeight: { xs: "auto", md: "64px" },
+                    py: { xs: 1, md: 0 },
+                    px: { xs: 1.5, sm: 2, md: 3 }
+                  }}>
+                  <Typography
+                    sx={{
+                      flex: '1 1 100%',
+                      fontSize: { xs: "0.8rem", sm: "0.9rem", md: "1rem" },
+                      lineHeight: { xs: 1.4, md: 1.75 },
+                      whiteSpace: "normal",
+                      wordBreak: "break-word"
+                    }}
+                    color="inherit" variant="subtitle1" component="div" role="status">
                     {message}
                   </Typography>
                 </Toolbar>
