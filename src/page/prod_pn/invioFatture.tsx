@@ -11,7 +11,7 @@ import { headerNamesInvioFatture, headerNamesInvioFattureCollapse, keyValueObjMo
 import MainModalComponent from "../../components/reusableComponents/modals/mainModalComponent";
 import { ViewDataComponent } from "../../components/reusableComponents/tableViewData";
 import DialogInfo from "../../components/reusableComponents/modals/dialogInfo";
-import { Box, Chip, DialogContent, Divider, List, ListItem, ListItemText, Stack, Typography } from "@mui/material";
+import { Box, Checkbox, Chip, DialogContent, FormControlLabel, Divider, List, ListItem, ListItemText, Stack, Typography } from "@mui/material";
 import { NotaTextField } from "./gestioneFatture";
 import FiltersCollapseInvioFatture, { FiltriCollapseInvioFatture } from "../../components/invioFatture/filtersCollapseInvioFatture";
 import { downloadInvioFatture, downloadInvioFattureDaReInviare, generazioneJson, generazioneJsonInviate, getAnniInviofatture, getCheckLock, getDettaglioInvioFatture, getListaInvioFatture, getMesiInviofatture, getStatiInvioJson, getTipologieInviofatture } from "../../api/apiPagoPa/invioFattureSapPA/api";
@@ -160,6 +160,7 @@ const InvioFatture : React.FC = () => {
   const [nota, setNota] = useState("");
   // data fattura inserita nella modale, applicata a tutte le fatture selezionate (re-invio)
   const [dataFatturaInvio, setDataFatturaInvio] = useState<Date | null>(null);
+  const [invioOrdinario, setInvioOrdinario] = useState(false);
   const [elementsSelected,setElementSelected] = useState<DettaglioFattura[]>([]);
 
   const [bodyFatturazione, setBodyFatturazione] = useState<BodyInvioFatture>({
@@ -805,6 +806,7 @@ const InvioFatture : React.FC = () => {
       managePresaInCarico("INSER_DELETE_WHITE_LIST", dispatchMainState);
       setNota("");
       setDataFatturaInvio(null);
+      setInvioOrdinario(false);
       setElementSelected([]);
       
     }catch(err: unknown){
@@ -816,6 +818,7 @@ const InvioFatture : React.FC = () => {
         managePresaInCarico('GENERICO_KO',dispatchMainState);
         setNota("");
         setDataFatturaInvio(null);
+        setInvioOrdinario(false);
         setElementSelected([]);
       }
     }finally{
@@ -828,7 +831,8 @@ const InvioFatture : React.FC = () => {
   // altri stati (re-invio): ogni fattura selezionata deve avere nota e numeroDocumentoStorno valorizzati
   const buttonGeneraDisabled = elementsSelected.length === 0 || (
     elementsSelected[0].statoInvio === "DA_INVIARE"
-      ? !isValidNotaInvioSap(nota ?? "")
+      // invio ordinario: la nota viene omessa, il bottone è abilitato
+      ? !invioOrdinario && !isValidNotaInvioSap(nota ?? "")
       : invalidInputCount > 0 ||
         // fatture già inviate: la data fattura è obbligatoria e deve essere valida
         (hasFattureInviate(elementsSelected) && (dataFatturaInvio === null || isDateInvalid(dataFatturaInvio)))
@@ -1003,7 +1007,9 @@ const InvioFatture : React.FC = () => {
           nota={nota}
           setNota={setNota}
           dataFattura={dataFatturaInvio}
-          setDataFattura={setDataFatturaInvio}/>
+          setDataFattura={setDataFatturaInvio}
+          invioOrdinario={invioOrdinario}
+          setInvioOrdinario={setInvioOrdinario}/>
       </MainModalComponent>
       <DialogInfo 
         open={showPopUpDateInvio}
@@ -1035,6 +1041,8 @@ interface ModalContentFattureSelezionateProps {
   setNota: (value: string) => void;
   dataFattura: Date | null;
   setDataFattura: (value: Date | null) => void;
+  invioOrdinario: boolean;
+  setInvioOrdinario: (value: boolean) => void;
 }
 
 const ModalContentFattureSelezionate : React.FC<ModalContentFattureSelezionateProps> = ({
@@ -1044,7 +1052,9 @@ const ModalContentFattureSelezionate : React.FC<ModalContentFattureSelezionatePr
   nota,
   setNota,
   dataFattura,
-  setDataFattura
+  setDataFattura,
+  invioOrdinario,
+  setInvioOrdinario
 }) => {
   
   const showStornoNota = elementsSelected.some(el => el.statoInvio === "DA_INVIARE");
@@ -1101,7 +1111,34 @@ const ModalContentFattureSelezionate : React.FC<ModalContentFattureSelezionatePr
             />
           </LocalizationProvider>
         </Box>}
-      {elementsSelected.find(el => el.statoInvio === "DA_INVIARE") && <NotaTextField error={!isValidNotaInvioSap(nota)} onChange={setNota} value={nota}/>}
+      {elementsSelected.find(el => el.statoInvio === "DA_INVIARE") &&
+      <>
+        <FormControlLabel
+          sx={{ marginY: '10px' }}
+          control={
+            <Checkbox
+              checked={invioOrdinario}
+              onChange={(e) => {
+                if(e.target.checked){
+                  setNota("N/A");
+                }else{
+                  setNota("");
+                }
+                
+                setInvioOrdinario(e.target.checked);
+              }}
+            />
+          }
+          label={<Typography fontWeight={600}>Invio ordinario</Typography>}
+        />
+        <NotaTextField
+          error={!invioOrdinario && !isValidNotaInvioSap(nota)}
+          onChange={setNota}
+          value={nota}
+          disabled={invioOrdinario}/>
+      </>
+     
+      }
       
     </Box>
   );
