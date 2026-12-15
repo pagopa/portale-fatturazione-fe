@@ -56,12 +56,11 @@ const SideNavSend : React.FC = () => {
        currentLocation === PathPf.FATTURAZIONE ||
        currentLocation === PathPf.GESTIONE_FATTURE ||
        currentLocation === PathPf.JSON_TO_SAP ||
-       currentLocation === PathPf.JSON_TO_SAP_DETAILS ||
        currentLocation.includes("send/fatturapdf/documentisospesi")||
        currentLocation.includes("send/fatturapdf/documentiemessi")||
        currentLocation.includes("send/fatturapdf/rel")){
       setOpenSezioneFatturazione(true);
-      if(currentLocation === PathPf.JSON_TO_SAP || currentLocation === PathPf.JSON_TO_SAP_DETAILS){
+      if(currentLocation === PathPf.JSON_TO_SAP){
         setOpenGestioneFatture(true);
       }
     }else if(currentLocation === PathPf.STORICO_CONTEST || currentLocation === PathPf.STORICO_DETTAGLIO_CONTEST || currentLocation === PathPf.INSERIMENTO_CONTESTAZIONI){
@@ -286,7 +285,7 @@ const SideNavSend : React.FC = () => {
             <Collapse in={openGestioneFatture} timeout="auto" unmountOnExit>
               <List component="div" disablePadding>
                 <ListItemButton
-                  selected={currentLocation === PathPf.JSON_TO_SAP || currentLocation === PathPf.JSON_TO_SAP_DETAILS}
+                  selected={currentLocation === PathPf.JSON_TO_SAP }
                   sx={{ pl: 8 }}
                   onClick={() => handleListItemClick(PathPf.JSON_TO_SAP)}>
                   <ListItemIcon>
@@ -317,30 +316,3 @@ const SideNavSend : React.FC = () => {
   );
 };
 export default SideNavSend;
-
-/*
-<Collapse in={openGestioneFatture} timeout="auto" unmountOnExit>
-            <List component="div" disablePadding>
-              <ListItemButton selected={currentLocation === PathPf.JSON_TO_SAP || currentLocation === PathPf.JSON_TO_SAP_DETAILS} sx={{ pl: 8 }} onClick={() => handleListItemClick(PathPf.JSON_TO_SAP)}>
-                <ListItemIcon>
-                  <SendIcon fontSize="inherit" />
-                </ListItemIcon>
-                <ListItemText primary="Invio a SAP" />
-              </ListItemButton>
-            </List>
-          </Collapse>
-
-           {openGestioneFatture ?
-                <IconButton onClick={(e)=>{
-                  e.stopPropagation();
-                  setOpenGestioneFatture(false);
-                } }  size="small">
-                  <ExpandLess fontSize="inherit" />
-                </IconButton>  :
-                <IconButton  onClick={(e)=>{
-                  e.stopPropagation();
-                  setOpenGestioneFatture(true);
-                } }  size="small">
-                  <ExpandMore fontSize="inherit"/>
-                </IconButton>}
- */

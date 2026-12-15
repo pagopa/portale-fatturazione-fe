@@ -412,6 +412,7 @@ const Fatturazione : React.FC = () =>{
 
   const clearOnChangeFilter = () => {
     setGridData([]);
+    setShowedData([]);
     setFattureSelected([]);  
     setDisableButtonSap(true);
   };

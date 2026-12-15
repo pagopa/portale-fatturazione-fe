@@ -51,6 +51,14 @@ interface FilterMessaggi{
   letto:null|boolean
 }
 
+interface BatchInfo {
+  batchId: number;
+  tipologiaFattura: string;
+  anno: number;
+  mese: number;
+  numeroFatture: number;
+}
+
 
 const Messaggi : React.FC = () => {
   const mainState = useGlobalStore(state => state.mainState);
@@ -241,8 +249,32 @@ const Messaggi : React.FC = () => {
       .substring(0, 3);
   }
 
-  const onAnnulla = () => {
+  const toTitleCase = (s: string) =>
+    s.toLowerCase().replace(/\b\p{L}/gu, (c) => c.toUpperCase());
 
+  const formatBatch = (raw: string): React.ReactNode => {
+    const { anno, mese, tipologiaFattura, numeroFatture }: BatchInfo = JSON.parse(raw);
+    return (
+      <>
+        {`${toTitleCase(tipologiaFattura)} - ${month[mese - 1]} - ${anno} - N.Fatture Inviate: `}
+        {/* numero fatture in un quadratino con lo stesso colore di sfondo dell'app */}
+        <Box
+          component="span"
+          sx={{
+            display: "inline-block",
+            backgroundColor: "background.default",
+            borderRadius: "4px",
+            padding: "0 6px",
+            marginLeft: "2px"
+          }}
+        >
+          {numeroFatture}
+        </Box>
+      </>
+    );
+  };
+
+  const onAnnulla = () => {
     const newBody = {
       anno:null,
       mese:null,
@@ -373,10 +405,18 @@ const Messaggi : React.FC = () => {
               // valore mostrato dopo la categoria: per le contestazioni la ragione sociale, altrimenti la tipologia documento
               let descrizioneTipologia = item.categoriaDocumento.toLowerCase().includes("contestazione") ? item?.ragioneSociale
                 : item.tipologiaDocumento;
-
+              
               if(item.categoriaDocumento === "GENERAZIONE JSON" && item.linkDocumento){
                 descrizioneTipologia = item.linkDocumento.split("/").pop();
               }
+
+              let genericInfo: React.ReactNode = item.anno ? `${month[item.mese-1]}/${item.anno}`:"";
+              
+              if(item.categoriaDocumento === "GENERAZIONE JSON" && item.json ){
+                genericInfo = formatBatch(item.json);
+              }
+
+
               return (
                 <div key={item.idMessaggio} id={item.lettura ? 'div_timeline_single_messagge_non_lette' :'div_timeline_single_messagge_lette'}>
                   <TimelineNotificationItem 
@@ -403,7 +443,7 @@ const Messaggi : React.FC = () => {
                         {`${item.categoriaDocumento} : ${descrizioneTipologia}`}
                       </Typography>}
                       {item.anno && <Typography color="text.primary" variant="caption-semibold" component="div">
-                        {`${month[item.mese-1]}/${item.anno}  `}
+                        {genericInfo}
                       </Typography>}
                       {item.categoriaDocumento === "GENERAZIONE JSON" ? null :
                         <>
