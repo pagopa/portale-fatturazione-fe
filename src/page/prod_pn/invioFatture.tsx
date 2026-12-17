@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
+import { useSearchParams } from "react-router";
 import { manageError, manageErrorDownload, managePresaInCarico } from "../../api/api";
 import ModalLoading from "../../components/reusableComponents/modals/modalLoading";
 import { useGlobalStore } from "../../store/context/useGlobalStore";
@@ -221,6 +222,9 @@ const InvioFatture : React.FC = () => {
     resetFilters
   } = useSavedFilters(PathPf.JSON_TO_SAP,{});
 
+  // filtri opzionali passati via query string (redirect da Documenti contabili emessi)
+  const [searchParams, setSearchParams] = useSearchParams();
+
   // ______________ Loading sul bottone "Generazione Json" ______________
   // con molti elementi selezionati il render della modale è lento: mostro il loading finché non è visualizzata
   const [openingModal, setOpeningModal] = useState(false);
@@ -294,16 +298,43 @@ const InvioFatture : React.FC = () => {
     
       setArrayYears(resp.data);
 
+      // filtri passati via url (redirect da Documenti contabili emessi): hanno priorità sulla local storage
+      const urlBody = getBodyFromUrl(resp.data);
+      if(isInitialRender.current && urlBody){
+        const mesiDisponibili = await getMesi(urlBody.anno);
+        const monthsSelected = mesiDisponibili.filter(el => urlBody.mesi.includes(Number(el.mese)));
+        const body: BodyInvioFatture = {...urlBody, mesi: monthsSelected.map(el => Number(el.mese))};
+        
+        setValueSelectMonths(monthsSelected);
+        setValueMultiselectTipologie(body.tipologieFattura);
+        setRowsPerPage(10);
+        await getStati();
+        await getTipologieFattura({anno:body.anno,mesi:body.mesi});
+        updateFilters({
+          pathPage:PathPf.JSON_TO_SAP,
+          body,
+          valueSelectMonths:monthsSelected,
+          valueMulitselectTipologie:body.tipologieFattura,
+          page:0,
+          rows:10
+        });
+        await getLista(body, 0);
+        setBodyFatturazione(body);
+        // pulisco l'url: da qui in poi i filtri vivono nella local storage
+        setSearchParams({}, { replace: true });
+        return;
+      }
+
       // filtri salvati (reload della pagina): ripristino filtri, paginazione e lista
       if(isInitialRender.current && filters?.body){
         const savedBody: BodyInvioFatture = filters.body;
-        setBodyFatturazione(savedBody);
         setValueSelectMonths(filters.valueSelectMonths || []);
         setValueMultiselectTipologie(filters.valueMulitselectTipologie || []);
         setRowsPerPage(filters.rows || 10);
-        getMesi(savedBody.anno);
-        getStati();
-        getTipologieFattura({anno:savedBody.anno,mesi:savedBody.mesi || []});
+        await getMesi(savedBody.anno);
+        await getStati();
+        await getTipologieFattura({anno:savedBody.anno,mesi:savedBody.mesi || []});
+        setBodyFatturazione(savedBody);
         getLista(savedBody, filters.page || 0);
         return;
       }
@@ -340,7 +371,21 @@ const InvioFatture : React.FC = () => {
     }
   };
   
-  const getMesi = async (anno) => {
+  // costruisce il body dai filtri in query string (anno, mese, tipologiaFattura); null se assenti
+  const getBodyFromUrl = (anniDisponibili: number[]): BodyInvioFatture | null => {
+    if(!["anno","mese","tipologiaFattura"].some(k => searchParams.has(k))) return null;
+    const annoUrl = Number(searchParams.get("anno"));
+    const anno = anniDisponibili.map(Number).includes(annoUrl) ? annoUrl : anniDisponibili[0];
+    const mese = Number(searchParams.get("mese"));
+    return {
+      anno,
+      mesi: mese >= 1 && mese <= 12 ? [mese] : [],
+      tipologieFattura: searchParams.getAll("tipologiaFattura"),
+      statoInvio: "TUTTE"
+    };
+  };
+
+  const getMesi = async (anno): Promise<{mese:number,descrizione:string}[]> => {
     try{
       const resp = await getMesiInviofatture(token,profilo.nonce,{anno:anno});
       const result:{mese:number,descrizione:string}[] = toMesi(resp.data).reverse();
@@ -349,9 +394,11 @@ const InvioFatture : React.FC = () => {
         return el;
       });
       setArrayMonths(resultUpperCase);
+      return resultUpperCase;
     }catch(err:any){
       setArrayMonths([]);
       manageError(err,dispatchMainState);
+      return [];
     }
   };
 

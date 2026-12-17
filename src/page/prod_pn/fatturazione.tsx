@@ -406,8 +406,24 @@ const Fatturazione : React.FC = () =>{
     }));
   };
 
+  // redirect a Invio a SAP passando via query string solo i filtri valorizzati
+  // comuni alle due pagine (anno, mese, tipologia fattura); Stato escluso.
+  // Uso i filtri dell'ultima ricerca effettuata (bodyFatturazioneDownload, aggiornato solo da getlistaFatturazione):
+  // senza "Filtra" vengono passati quelli impostati al caricamento della pagina, non quelli modificati a video
   const onButtonSap = () => {
-    navigate(PathPf.JSON_TO_SAP);
+    const bodyApplicato = bodyFatturazioneDownload;
+    const params = new URLSearchParams();
+    if(bodyApplicato.anno){
+      params.set("anno", String(bodyApplicato.anno));
+    }
+    if(bodyApplicato.mese){
+      params.set("mese", String(bodyApplicato.mese));
+    }
+    bodyApplicato.tipologiaFattura.forEach((tipologia) => {
+      params.append("tipologiaFattura", tipologia);
+    });
+    const search = params.toString();
+    navigate({ pathname: PathPf.JSON_TO_SAP, search: search ? `?${search}` : "" });
   };
 
   const clearOnChangeFilter = () => {
